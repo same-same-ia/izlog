@@ -108,6 +108,22 @@
   .seg-val { min-width: 48px; text-align: center; align-self: center; font-size: 14px;
              font-weight: 600; color: var(--accent); cursor: pointer; padding: 0 2px;
              white-space: nowrap; touch-action: manipulation; }
+  #stupnjevi { align-self: center; width: var(--board-w); max-width: 100%; margin: 10px 0 12px; display: flex; flex-direction: column; gap: 6px; }
+  /* Kunren (vježba) closes the panel by itself and leaves its Pogled box as it is, so the
+     panel comes back on leaving (spec 2026-11-19, point 3). */
+  body.vjezba #stupnjevi { display: none; }
+  #stupnjevi .st-red { display: grid; grid-template-columns: repeat(var(--st-cols), minmax(0, 1fr)); gap: 6px; }
+  #stupnjevi .st-cell {
+    position: relative; min-height: 44px; padding: 0; border: 2px solid var(--tile-border);
+    background: var(--tile); color: var(--glyph); border-radius: 12px; cursor: pointer;
+    font-family: inherit; font-size: 15px; touch-action: manipulation;
+  }
+  #stupnjevi .st-cell.st-on { background: var(--accent-tint); color: var(--accent); font-weight: 600; }
+  #stupnjevi .st-cell.st-on { border-color: var(--accent); }
+  #stupnjevi .st-dot { position: absolute; left: 50%; width: 6px; height: 6px; margin-left: -3px;
+                       border-radius: 50%; background: currentColor; }
+  #stupnjevi .st-up { top: 4px; }
+  #stupnjevi .st-down { bottom: 4px; }
   #theme-btn {
     border: 2px solid var(--tile-border); background: var(--tile); color: var(--romaji);
     border-radius: 12px; padding: 5px 12px; cursor: pointer; font-family: inherit;
@@ -208,6 +224,15 @@
      and sizes the paper with a padding-bottom of the same aspect ratio. Without this rule
      the SVG would fall back to the replaced-element default of 300x150 inside that paper. */
   #score-paper svg { width: 100%; height: auto; }
+  /* The paper keeps ONE size, in every mode (2026-11-20). A paper sized by each new drawing
+     moved the board under the finger (~200 px when it opened in loop, 5-30 px as it grew).
+     With the clef rule no note in 96.5 % of all states needs more than 3 ledger lines, and
+     770 / 160 holds the tallest such drawing (the treble clef with its 8 above, notes 3 lines
+     below: 161, measured) at its natural scale. A taller or wider drawing shrinks to fit (the
+     SVG's own preserveAspectRatio "meet"). The !important beats the padding-bottom abcjs
+     writes inline on every draw. In loop the paper is also open before the first tap. */
+  #score-paper { aspect-ratio: 770 / 160; height: auto; padding-bottom: 0 !important; }
+  #score-paper svg { height: 100%; }
   #score-png {
     margin-top: 8px; border: 2px solid var(--tile-border); background: var(--tile);
     color: var(--romaji); border-radius: 12px; padding: 5px 12px; cursor: pointer;
@@ -308,7 +333,7 @@
 </style>
 </head>
 <body>
-  <div id="pogled-popis" role="group" aria-label="Pogled" hidden><label class="pogled-sve"><input type="checkbox" id="pogled-sve">Sve</label><div class="pogled-boxes"><label><input type="checkbox" data-pogled-box="glas">Glas</label><label><input type="checkbox" data-pogled-box="mod">Mod</label><label><input type="checkbox" data-pogled-box="glasnoca">Glasnoća</label><label><input type="checkbox" data-pogled-box="trajanje">Trajanje</label><label><input type="checkbox" data-pogled-box="tempo">Tempo</label><label><input type="checkbox" data-pogled-box="g-proba">G (proba)</label><label><input type="checkbox" data-pogled-box="ljestvica">Ljestvica</label><label><input type="checkbox" data-pogled-box="pomak">Pomak</label><label><input type="checkbox" data-pogled-box="stupanj">Stupanj</label><label><input type="checkbox" data-pogled-box="brzina">Brzina</label><label><input type="checkbox" data-pogled-box="duljina">Duljina</label><label><input type="checkbox" data-pogled-box="otpustanje">Otpuštanje</label><label><input type="checkbox" data-pogled-box="dinamika">Dinamika</label><label><input type="checkbox" data-pogled-box="vjezba-play">▶︎ / pauza i krugovi</label><label><input type="checkbox" data-pogled-box="recenica">Rečenica</label><label><input type="checkbox" data-pogled-box="vjezba-postavke">Postavke vježbe</label><label><input type="checkbox" data-pogled-box="tekst">Tekst</label><label><input type="checkbox" data-pogled-box="notni-zapis">Notni zapis</label><label><input type="checkbox" data-pogled-box="hardver">Hardver</label><label><input type="checkbox" data-pogled-box="midi">MIDI</label><label><input type="checkbox" data-pogled-box="tema">Tema</label><label><input type="checkbox" data-pogled-box="podnozje">Podnožje</label></div></div>
+  <div id="pogled-popis" role="group" aria-label="Pogled" hidden><label class="pogled-sve"><input type="checkbox" id="pogled-sve">Sve</label><div class="pogled-boxes"><label><input type="checkbox" data-pogled-box="glas">Glas</label><label><input type="checkbox" data-pogled-box="mod">Mod</label><label><input type="checkbox" data-pogled-box="glasnoca">Glasnoća</label><label><input type="checkbox" data-pogled-box="trajanje">Trajanje</label><label><input type="checkbox" data-pogled-box="tempo">Tempo</label><label><input type="checkbox" data-pogled-box="g-proba">G (proba)</label><label><input type="checkbox" data-pogled-box="ljestvica">Ljestvica</label><label><input type="checkbox" data-pogled-box="pomak">Pomak</label><label><input type="checkbox" data-pogled-box="stupanj">Stupanj</label><label><input type="checkbox" data-pogled-box="ploca-stupnjeva">Ploča stupnjeva</label><label><input type="checkbox" data-pogled-box="brzina">Brzina</label><label><input type="checkbox" data-pogled-box="duljina">Duljina</label><label><input type="checkbox" data-pogled-box="otpustanje">Otpuštanje</label><label><input type="checkbox" data-pogled-box="dinamika">Dinamika</label><label><input type="checkbox" data-pogled-box="vjezba-play">▶︎ / pauza i krugovi</label><label><input type="checkbox" data-pogled-box="recenica">Rečenica</label><label><input type="checkbox" data-pogled-box="vjezba-postavke">Postavke vježbe</label><label><input type="checkbox" data-pogled-box="tekst">Tekst</label><label><input type="checkbox" data-pogled-box="notni-zapis">Notni zapis</label><label><input type="checkbox" data-pogled-box="hardver">Hardver</label><label><input type="checkbox" data-pogled-box="midi">MIDI</label><label><input type="checkbox" data-pogled-box="tema">Tema</label><label><input type="checkbox" data-pogled-box="podnozje">Podnožje</label></div></div>
   <div id="controls">
     <div class="ctl-group" id="glas-group" data-pogled="glas"><label class="ctl-label" for="glas-select">Glas</label><select id="glas-select"><option value="ST" selected>muški</option><option value="IZVORNI">izvorni</option><option value="kuroachia">kuroachia namari no nihongo</option></select><p class="glas-opis" data-glas="ST">Formanti japanskog govornika ST · podaci: <a href="https://doi.org/10.5281/zenodo.15227304" target="_blank" rel="noopener">K. Yazawa (Zenodo</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), uz Yazawa &amp; Kondo 2019 · naša obrada · sintetizirano, nije snimka.</p><p class="glas-opis" data-glas="IZVORNI" hidden>Izvorni glas sintetizatora, s japanskim ɯ · sintetizirano, nije snimka.</p><p class="glas-opis" data-glas="kuroachia" hidden>Japanski s hrvatskim naglaskom: zaobljeni u, poredak i-e-a-o-u.</p></div>
     <div class="ctl-group" data-pogled="mod">
@@ -389,7 +414,7 @@
       <span class="ctl-label">Stupanj</span>
       <div class="seg" id="stepper-degree" role="group" aria-label="Stupanj ljestvice">
         <button class="seg-btn" id="deg-dec" aria-label="stupanj dolje">&minus;</button>
-        <span class="seg-val" id="deg-val" title="dvostruki dodir vraća na stupanj 0">0</span>
+        <span class="seg-val" id="deg-val" title="dvostruki dodir vraća na stupanj 0 · drži 2 s: ploča stupnjeva">0</span>
         <button class="seg-btn" id="deg-inc" aria-label="stupanj gore">+</button>
       </div>
     </div>
@@ -508,6 +533,7 @@
     <button id="theme-btn" data-pogled="tema" aria-label="Svijetla/tamna tema" title="Svijetla/tamna tema">◐</button>
     <span id="tiho" hidden></span>
   </div>
+  <div id="stupnjevi" data-pogled="ploca-stupnjeva" role="group" aria-label="Ploča stupnjeva"></div>
   <div id="typing" data-pogled="tekst">
     <input id="text-in" type="text" placeholder="sakura" autocomplete="off"
            autocapitalize="off" autocorrect="off" spellcheck="false"
@@ -909,12 +935,19 @@ var IzlogOsc = (function () {
     vv /= m; vn /= m; nn /= m;
     return Math.max(0, (-vn + Math.sqrt(Math.max(0, vn * vn - vv * (nn - target * target)))) / vv);
   }
-  function plan(c, x0, buf, hz0, sh, tj, target) {
-    const fs = buf.sampleRate, f1 = hz0 * Math.pow(2, sh / 12);
+  // The untransposed mora's harmonic envelope in dB (index = harmonic number, H0 + 1 = -120): it
+  // depends on x0, hz0 and fs only, so a mora computes it once for all its pitches (niti-provjera G2).
+  function envelope(x0, hz0, fs) {
     const n0 = Math.round(Math.ceil(0.06 * hz0) * fs / hz0), a0 = Math.round(0.6 * fs);
     const H0 = Math.floor(20000 / hz0), db = new Float64Array(H0 + 2);
     for (let h = 1; h <= H0; h++) db[h] = 20 * Math.log10(harmonic(x0, a0, n0, h * hz0, fs).amp + 1e-9);
     db[H0 + 1] = -120;
+    return db;
+  }
+  // env = envelope(x0, hz0, buf.sampleRate), if the caller keeps one; else it is computed here.
+  function plan(c, x0, buf, hz0, sh, tj, target, env) {
+    const fs = buf.sampleRate, f1 = hz0 * Math.pow(2, sh / 12);
+    const H0 = Math.floor(20000 / hz0), db = env || envelope(x0, hz0, fs);
     function envDb(f) {
       const q = f / hz0;
       if (q <= 1) return db[1];
@@ -980,9 +1013,172 @@ var IzlogOsc = (function () {
     o.node.start(t);
     return o.node;
   }
-  return { plateau: plateau, voicedGain: voicedGain, plan: plan, join: join, head: head, alone: alone };
+  return { plateau: plateau, voicedGain: voicedGain, envelope: envelope, plan: plan, join: join, head: head, alone: alone };
 })();
 
+  </script>
+
+  <script>
+    // izlog-niti (2026-11-23; spec docs/superpowers/specs/2026-11-23-izlog-niti-design.md §5.4): the
+// kitchen. The vocoder (PitchShift.pitchShiftFormant) runs in Web Workers instead of inside a note
+// on the main thread. This file is pure -- no DOM, no Web Audio -- so its queue logic runs in JXA:
+// an order queue in four priorities (FIFO inside each), one job per key (queued or in flight),
+// cancellation of queued jobs by class, and a pool of workers that each take the most urgent job.
+// The page (build_izlog.py) owns everything that needs the AudioContext: it lands the results.
+var IzlogNiti = (function () {
+  // lower = more urgent: a waiting tap, the ready set of a pending switch, put B, the board pass
+  var PRIO = { TAP: 1, NOW: 2, PUTB: 3, BOARD: 4 };
+  var CLASSES = [1, 2, 3, 4];
+  var STUCK_MS = 5000;   // niti-provjera G6: a job in flight longer than this is recorded (only)
+
+  // ?niti=0..3 picks the number of threads; anything else is the default 2; no workers = 0.
+  function count(param, available) {
+    if (available === false) return 0;
+    if (param === '0' || param === '1' || param === '2' || param === '3') return Number(param);
+    return 2;
+  }
+
+  // The degrees of a board in warming order: `from` first, then +1, -1, +2, -2, ... (up first),
+  // only those the board has, each once.
+  function outward(degrees, from) {
+    var has = {}, seen = {}, out = [], lo = Infinity, hi = -Infinity;
+    degrees.forEach(function (d) { has[d] = true; if (d < lo) lo = d; if (d > hi) hi = d; });
+    function take(d) { if (has[d] && !seen[d]) { seen[d] = true; out.push(d); } }
+    take(from);
+    for (var k = 1; from + k <= hi || from - k >= lo; k++) { take(from + k); take(from - k); }
+    return out;
+  }
+
+  // o = { threads, spawn(i) -> worker, land(job, out, ms, thread), failed(job, err) }
+  // job = { key, voiced, shift, gen }; a worker is sent { id, voiced (a copy), shift } with the
+  // copy's buffer transferred and answers { id, out, ms } or { id, error }.
+  function kitchen(o) {
+    var queues = {}, queuedPrio = {}, flight = {};
+    var workers = [], current = [], perThread = [];
+    var nextId = 1, done = 0, lastMs = 0, stuck = 0;
+    var now = o.now || (typeof performance !== 'undefined'
+      ? function () { return performance.now(); } : function () { return Date.now(); });
+    function flag(c) { if (!c.flagged && now() - c.t0 > STUCK_MS) { c.flagged = true; stuck++; } }
+    CLASSES.forEach(function (p) { queues[p] = []; });
+
+    function make(i) {
+      var w = o.spawn(i);
+      w.onmessage = function (ev) { finish(i, w, ev.data); };
+      w.onerror = function (ev) {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        if (workers[i] !== w) return;
+        var c = current[i];
+        if (c) flag(c);
+        current[i] = null;
+        try { w.terminate(); } catch (e) { /* already gone */ }
+        workers[i] = make(i);                      // a fresh worker in its place
+        if (c) { delete flight[c.job.key]; o.failed(c.job, (ev && ev.message) || 'worker error'); }
+        pump();
+      };
+      return w;
+    }
+    for (var i = 0; i < o.threads; i++) { perThread.push(0); current.push(null); workers.push(make(i)); }
+
+    function finish(i, w, d) {
+      var c = current[i];
+      if (workers[i] !== w || !c || !d || c.id !== d.id) return;
+      flag(c);
+      current[i] = null;
+      delete flight[c.job.key];
+      if (d.error !== undefined) o.failed(c.job, d.error);
+      else {
+        done++; perThread[i]++; lastMs = d.ms;
+        o.land(c.job, d.out, d.ms, i);
+      }
+      pump();
+    }
+    function take() {
+      for (var k = 0; k < CLASSES.length; k++) {
+        var q = queues[CLASSES[k]];
+        if (q.length) { var job = q.shift(); delete queuedPrio[job.key]; return job; }
+      }
+      return null;
+    }
+    function start(i, job) {
+      var id = nextId++;
+      current[i] = { id: id, job: job, t0: now(), flagged: false };
+      flight[job.key] = true;
+      var copy = new Float32Array(job.voiced);    // the mora's samples stay on the page
+      try { workers[i].postMessage({ id: id, voiced: copy, shift: job.shift }, [copy.buffer]); }
+      catch (e) { current[i] = null; delete flight[job.key]; o.failed(job, e); }
+    }
+    function pump() {
+      for (var i = 0; i < workers.length; i++) {
+        if (current[i]) continue;
+        var job = take();
+        if (!job) return;
+        start(i, job);
+      }
+    }
+    function order(job, prio) {
+      var key = job.key;
+      if (flight[key]) return;
+      var was = queuedPrio[key];
+      if (was !== undefined) {
+        if (was <= prio) return;                   // already as urgent, or more
+        queues[was] = queues[was].filter(function (j) { return j.key !== key; });
+      }
+      queues[prio].push(job);
+      queuedPrio[key] = prio;
+      pump();
+    }
+    function cancel(prios) {
+      prios.forEach(function (p) {
+        queues[p].forEach(function (j) { delete queuedPrio[j.key]; });
+        queues[p] = [];
+      });
+    }
+    function busy(key) { return queuedPrio[key] !== undefined || !!flight[key]; }
+    function stats() {
+      var queued = 0, inFlight = 0;
+      CLASSES.forEach(function (p) { queued += queues[p].length; });
+      var oldest = 0;
+      current.forEach(function (c) {
+        if (!c) return;
+        inFlight++; flag(c);
+        var age = now() - c.t0; if (age > oldest) oldest = age;
+      });
+      return { done: done, perThread: perThread.slice(), queued: queued, inFlight: inFlight, lastMs: lastMs,
+               oldestInFlightMs: oldest, stuck: stuck };
+    }
+    return { order: order, cancel: cancel, busy: busy, stats: stats };
+  }
+
+  // niti-provjera G6: two log lines from the page's nitiStats() (memory + the stuck-job watch).
+  function report(ns) {
+    var m = ns && ns.memory, k = ns && ns.kitchen;
+    var a = m ? 'visine u memoriji: ' + m.pitches + ' (' +
+                (m.pitchBytes / 1048576).toFixed(1).replace('.', ',') + ' MB), planovi oscilatora: ' + m.oscPlans
+              : 'visine u memoriji: \u2014';
+    var b = k ? 'zapeli poslovi (>5 s): ' + k.stuck + '   najstariji u radu: ' +
+                Math.round(k.oldestInFlightMs) + ' ms'
+              : 'zapeli poslovi: \u2014 (bez kuhinje)';
+    return [a, b];
+  }
+
+  // Runs INSIDE a worker, after pitch_shift.js (the page builds the worker from both sources).
+  function workerBody(self) {
+    self.onmessage = function (ev) {
+      var d = ev.data;
+      try {
+        var t0 = performance.now();
+        var out = PitchShift.pitchShiftFormant(d.voiced, d.shift);
+        self.postMessage({ id: d.id, out: out, ms: performance.now() - t0 }, [out.buffer]);
+      } catch (e) {
+        self.postMessage({ id: d.id, error: String(e) });
+      }
+    };
+  }
+
+  return { PRIO: PRIO, STUCK_MS: STUCK_MS, report: report, count: count, outward: outward, kitchen: kitchen, workerBody: workerBody };
+})();
+
+    var NITI_WORKER_SRC = "/* Live pitch shifter for the IMM synth preview \u2014 JS port of pitch_shift.py.\n *\n * Phase-vocoder time-stretch + resample-to-length: shifts F0 by N semitones\n * (fractional allowed) while keeping the EXACT sample count, so a 1.00 s mora\n * stays 1.00 s. Formants move proportionally. Pure typed-array math, no Web\n * Audio dependency, deterministic \u2014 the blueprint module to lift into the\n * full chart later. Also ships the measurement helpers used by the self-test\n * (autocorrelation f0, average-spectrum peak) and a small mono 16-bit WAV\n * data-URI parser (so clips decode identically on every device, no\n * decodeAudioData resampling).\n */\nvar PitchShift = (function () {\n  'use strict';\n\n  /* ---------- FFT (iterative radix-2, in-place, length = power of 2) ---------- */\n\n  function fft(re, im) {\n    var n = re.length;\n    for (var i = 1, j = 0; i < n; i++) {\n      var bit = n >> 1;\n      for (; j & bit; bit >>= 1) j ^= bit;\n      j ^= bit;\n      if (i < j) {\n        var tr = re[i]; re[i] = re[j]; re[j] = tr;\n        var ti = im[i]; im[i] = im[j]; im[j] = ti;\n      }\n    }\n    for (var len = 2; len <= n; len <<= 1) {\n      var ang = -2 * Math.PI / len;\n      var wr = Math.cos(ang), wi = Math.sin(ang);\n      for (i = 0; i < n; i += len) {\n        var cr = 1, ci = 0;\n        for (var k = 0; k < len / 2; k++) {\n          var ur = re[i + k], ui = im[i + k];\n          var xr = re[i + k + len / 2], xi = im[i + k + len / 2];\n          var vr = xr * cr - xi * ci;\n          var vi = xr * ci + xi * cr;\n          re[i + k] = ur + vr; im[i + k] = ui + vi;\n          re[i + k + len / 2] = ur - vr; im[i + k + len / 2] = ui - vi;\n          var t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;\n        }\n      }\n    }\n  }\n\n  function ifft(re, im) {\n    var n = re.length;\n    for (var i = 0; i < n; i++) im[i] = -im[i];\n    fft(re, im);\n    for (i = 0; i < n; i++) { re[i] /= n; im[i] = -im[i] / n; }\n  }\n\n  /* ---------- STFT / phase vocoder / iSTFT (mirror of pitch_shift.py) ---------- */\n\n  function periodicHann(n) {\n    var w = new Float64Array(n);\n    for (var i = 0; i < n; i++) w[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / n);\n    return w;\n  }\n\n  function stft(x, nFft, hop, win) {\n    var pad = nFft >> 1;\n    var xp = new Float64Array(x.length + 2 * pad);\n    xp.set(x, pad);\n    var frames = 1 + Math.floor((xp.length - nFft) / hop);\n    var nb = (nFft >> 1) + 1;\n    var R = [], I = [];\n    var fr = new Float64Array(nFft), fi = new Float64Array(nFft);\n    for (var f = 0; f < frames; f++) {\n      var off = f * hop;\n      for (var j = 0; j < nFft; j++) { fr[j] = xp[off + j] * win[j]; fi[j] = 0; }\n      fft(fr, fi);\n      var hr = new Float64Array(nb), hi = new Float64Array(nb);\n      for (j = 0; j < nb; j++) { hr[j] = fr[j]; hi[j] = fi[j]; }\n      R.push(hr); I.push(hi);\n    }\n    return { re: R, im: I, frames: frames, nb: nb };\n  }\n\n  function phaseVocoder(S, rate, hop, nFft) {\n    var nb = S.nb;\n    var phiAdv = new Float64Array(nb);\n    for (var k = 0; k < nb; k++) phiAdv[k] = 2 * Math.PI * k * hop / nFft;\n    var zr = new Float64Array(nb), zi = new Float64Array(nb);   // zero pad frames\n    function fre(i) { return i < S.frames ? S.re[i] : zr; }\n    function fim(i) { return i < S.frames ? S.im[i] : zi; }\n    var phase = new Float64Array(nb);\n    for (k = 0; k < nb; k++) phase[k] = Math.atan2(S.im[0][k], S.re[0][k]);\n    var R = [], I = [];\n    for (var t = 0; ; t++) {\n      var s = t * rate;\n      if (s >= S.frames) break;\n      var i0 = Math.floor(s), frac = s - i0;\n      var r0 = fre(i0), m0i = fim(i0), r1 = fre(i0 + 1), m1i = fim(i0 + 1);\n      var hr = new Float64Array(nb), hi = new Float64Array(nb);\n      var nphase = new Float64Array(nb);\n      for (k = 0; k < nb; k++) {\n        var a0 = Math.hypot(r0[k], m0i[k]);\n        var a1 = Math.hypot(r1[k], m1i[k]);\n        var mag = (1 - frac) * a0 + frac * a1;\n        hr[k] = mag * Math.cos(phase[k]);\n        hi[k] = mag * Math.sin(phase[k]);\n        var dp = Math.atan2(m1i[k], r1[k]) - Math.atan2(m0i[k], r0[k]) - phiAdv[k];\n        dp -= 2 * Math.PI * Math.round(dp / (2 * Math.PI));\n        nphase[k] = phase[k] + phiAdv[k] + dp;\n      }\n      R.push(hr); I.push(hi);\n      phase = nphase;\n    }\n    return { re: R, im: I, frames: R.length, nb: nb };\n  }\n\n  function istft(S, nFft, hop, win) {\n    var frames = S.frames;\n    var length = nFft + hop * (frames - 1);\n    var out = new Float64Array(length), wsum = new Float64Array(length);\n    var fr = new Float64Array(nFft), fi = new Float64Array(nFft);\n    var half = nFft >> 1;\n    for (var f = 0; f < frames; f++) {\n      var hr = S.re[f], hi = S.im[f];\n      for (var k = 0; k <= half; k++) { fr[k] = hr[k]; fi[k] = hi[k]; }\n      fi[0] = 0; fi[half] = 0;                       // enforce real signal (like irfft)\n      for (k = 1; k < half; k++) { fr[nFft - k] = hr[k]; fi[nFft - k] = -hi[k]; }\n      ifft(fr, fi);\n      var off = f * hop;\n      for (k = 0; k < nFft; k++) {\n        out[off + k] += fr[k] * win[k];\n        wsum[off + k] += win[k] * win[k];\n      }\n    }\n    for (var i = 0; i < length; i++) out[i] /= (wsum[i] < 1e-8 ? 1e-8 : wsum[i]);\n    return out.subarray(half);                        // drop the leading analysis pad\n  }\n\n  /* Shift x by `semitones` (may be fractional); returns SAME length as x. */\n  function pitchShift(x, semitones, nFft, hop) {\n    nFft = nFft || 2048; hop = hop || 512;\n    var N = x.length;\n    if (semitones === 0) return Float64Array.from(x);\n    var ratio = Math.pow(2, semitones / 12);\n    var rate = 1 / ratio;                             // time-stretch speed\n    var win = periodicHann(nFft);\n    var y = istft(phaseVocoder(stft(x, nFft, hop, win), rate, hop, nFft), nFft, hop, win);\n    if (y.length < 2) return Float64Array.from(x);\n    // The stretched signal must be exactly ratio*N long so the resample back to N\n    // lands the pitch at exactly `ratio` (same trim/pad as the Python oracle).\n    var target = Math.round(N * ratio);\n    var y2 = new Float64Array(target);\n    y2.set(y.length >= target ? y.subarray(0, target) : y);\n    var out = new Float64Array(N);\n    for (var i = 0; i < N; i++) {\n      var pos = i * (target - 1) / (N - 1);\n      var i0 = Math.floor(pos), fr = pos - i0;\n      var a = y2[i0], b = i0 + 1 < target ? y2[i0 + 1] : a;\n      out[i] = a + (b - a) * fr;\n    }\n    return out;\n  }\n\n  /* ---------- formant-preserving pitch shift (port of pitch_shift.py) ---------- */\n\n  function fitLen(y, N) {\n    if (y.length >= N) return y.subarray(0, N);\n    var z = new Float64Array(N); z.set(y); return z;\n  }\n\n  /* Cepstral spectral envelope of an rfft magnitude (length nb). Keep low quefrency. */\n  function cepEnvelope(mag, nFft, lifter) {\n    var nb = (nFft >> 1) + 1;\n    var re = new Float64Array(nFft), im = new Float64Array(nFft);\n    for (var k = 0; k < nb; k++) { var m = mag[k]; re[k] = Math.log(m < 1e-6 ? 1e-6 : m); }\n    for (k = 1; k < nb - 1; k++) re[nFft - k] = re[k];     // mirror to full symmetric spectrum\n    ifft(re, im);                                          // re = real cepstrum\n    for (k = lifter + 1; k < nFft - lifter; k++) re[k] = 0;\n    for (k = 0; k < nFft; k++) im[k] = 0;                  // cepstrum is real\n    fft(re, im);\n    var env = new Float64Array(nb);\n    for (k = 0; k < nb; k++) env[k] = Math.exp(re[k]);\n    return env;\n  }\n\n  /* Formant-PRESERVING shift: whiten by the per-frame cepstral envelope, proportional-shift\n     the flat signal (only harmonics move), then re-impose the ORIGINAL envelope. SAME length. */\n  function pitchShiftFormant(x, semitones, nFft, hop, lifter) {\n    nFft = nFft || 2048; hop = hop || 512; lifter = lifter || 64;\n    if (semitones === 0) return Float64Array.from(x);\n    var N = x.length;\n    var win = periodicHann(nFft);\n    var S = stft(x, nFft, hop, win);\n    var nb = S.nb, frames = S.frames;\n    var envs = [], Wre = [], Wim = [];\n    for (var f = 0; f < frames; f++) {\n      var mag = new Float64Array(nb);\n      for (var k = 0; k < nb; k++) mag[k] = Math.hypot(S.re[f][k], S.im[f][k]);\n      var env = cepEnvelope(mag, nFft, lifter);\n      envs.push(env);\n      var emax = 0; for (k = 0; k < nb; k++) if (env[k] > emax) emax = env[k];\n      var efloor = emax * 1e-3;\n      var wr = new Float64Array(nb), wi = new Float64Array(nb);\n      for (k = 0; k < nb; k++) { var e = env[k] < efloor ? efloor : env[k]; wr[k] = S.re[f][k] / e; wi[k] = S.im[f][k] / e; }\n      Wre.push(wr); Wim.push(wi);\n    }\n    var xw = fitLen(istft({ re: Wre, im: Wim, frames: frames, nb: nb }, nFft, hop, win), N);\n    var xs = pitchShift(xw, semitones, nFft, hop);         // proportional shift of the flat sig\n    var S2 = stft(xs, nFft, hop, win);\n    var Rre = [], Rim = [];\n    for (f = 0; f < S2.frames; f++) {\n      var e2 = envs[Math.min(f, frames - 1)];\n      var rr = new Float64Array(nb), ri = new Float64Array(nb);\n      for (k = 0; k < nb; k++) { rr[k] = S2.re[f][k] * e2[k]; ri[k] = S2.im[f][k] * e2[k]; }\n      Rre.push(rr); Rim.push(ri);\n    }\n    return fitLen(istft({ re: Rre, im: Rim, frames: S2.frames, nb: nb }, nFft, hop, win), N);\n  }\n\n  /* Spectral-envelope curve (dB, mean-removed) over [fLo,fHi] \u2014 for the formant self-test. */\n  function formantEnvDb(x, fs, fLo, fHi, nFft, lifter) {\n    nFft = nFft || 4096; lifter = lifter || 64;\n    var i0 = Math.floor(0.30 * x.length), i1 = Math.floor(0.75 * x.length);\n    var seg = new Float64Array(nFft);\n    var avail = Math.min(nFft, i1 - i0);\n    for (var j = 0; j < avail; j++) seg[j] = x[i0 + j];\n    var win = periodicHann(nFft);\n    for (j = 0; j < nFft; j++) seg[j] *= win[j];\n    var re = Float64Array.from(seg), im = new Float64Array(nFft);\n    fft(re, im);\n    var nb = (nFft >> 1) + 1, mag = new Float64Array(nb);\n    for (var k = 0; k < nb; k++) mag[k] = Math.hypot(re[k], im[k]);\n    var env = cepEnvelope(mag, nFft, lifter);\n    var kLo = Math.max(1, Math.ceil(fLo * nFft / fs));\n    var kHi = Math.min(nb - 1, Math.floor(fHi * nFft / fs));\n    var out = [], mean = 0;\n    for (k = kLo; k <= kHi; k++) { var v = 20 * Math.log10(env[k] + 1e-9); out.push(v); mean += v; }\n    mean /= out.length;\n    for (var i = 0; i < out.length; i++) out[i] -= mean;\n    return out;\n  }\n\n  function corr(a, b) {\n    var n = Math.min(a.length, b.length), sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0;\n    for (var i = 0; i < n; i++) { sa += a[i]; sb += b[i]; saa += a[i] * a[i]; sbb += b[i] * b[i]; sab += a[i] * b[i]; }\n    var cov = sab - sa * sb / n;\n    var va = saa - sa * sa / n, vb = sbb - sb * sb / n;\n    return cov / (Math.sqrt(va * vb) + 1e-12);\n  }\n\n  /* ---------- measurement helpers (self-test) ---------- */\n\n  /* Autocorrelation f0 over the central 30-70% window, parabolic sub-sample peak. */\n  function measureF0(x, fs) {\n    var s0 = Math.floor(0.3 * x.length), s1 = Math.floor(0.7 * x.length);\n    var n = s1 - s0;\n    var seg = new Float64Array(n);\n    var mean = 0;\n    for (var i = 0; i < n; i++) { seg[i] = x[s0 + i]; mean += seg[i]; }\n    mean /= n;\n    for (i = 0; i < n; i++) {\n      seg[i] = (seg[i] - mean) * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / (n - 1)));\n    }\n    // Search f0 in [120, 400] Hz. The lower bound (max lag) is deliberately tight: every\n    // signal we measure sits in 131-330 Hz, so excluding lags below 120 Hz prevents the\n    // classic octave-halving error (autocorrelation locking onto the double period) on\n    // timbres whose 2nd-harmonic periodicity rivals the fundamental.\n    var lo = Math.floor(fs / 400), hi = Math.floor(fs / 120);\n    var ac = new Float64Array(hi + 2);\n    for (var lag = lo - 1; lag <= hi + 1; lag++) {\n      var s = 0;\n      for (i = 0; i + lag < n; i++) s += seg[i] * seg[i + lag];\n      ac[lag] = s;\n    }\n    var best = lo;\n    for (lag = lo; lag <= hi; lag++) if (ac[lag] > ac[best]) best = lag;\n    var y0 = ac[best - 1], y1 = ac[best], y2 = ac[best + 1];\n    var d = 0.5 * (y0 - y2) / (y0 - 2 * y1 + y2 + 1e-12);\n    return fs / (best + d);\n  }\n\n  /* Peak frequency (Hz) of the average magnitude spectrum in window [t0,t1] s,\n     searched inside [fLo,fHi] Hz. Used to assert the frication band stays put. */\n  function spectralPeak(x, fs, t0, t1, fLo, fHi) {\n    var nFft = 2048, hop = 1024;\n    var i0 = Math.max(0, Math.floor(t0 * fs));\n    var i1 = Math.min(x.length, Math.floor(t1 * fs));\n    var win = periodicHann(nFft);\n    var nb = (nFft >> 1) + 1;\n    var acc = new Float64Array(nb), cnt = 0;\n    var fr = new Float64Array(nFft), fi = new Float64Array(nFft);\n    for (var s = i0; s + nFft <= i1; s += hop) {\n      for (var j = 0; j < nFft; j++) { fr[j] = x[s + j] * win[j]; fi[j] = 0; }\n      fft(fr, fi);\n      for (j = 0; j < nb; j++) acc[j] += Math.hypot(fr[j], fi[j]);\n      cnt++;\n    }\n    if (!cnt) {                                       // window shorter than one frame\n      for (j = 0; j < nFft; j++) { fr[j] = (i0 + j < i1 ? x[i0 + j] * win[j] : 0); fi[j] = 0; }\n      fft(fr, fi);\n      for (j = 0; j < nb; j++) acc[j] = Math.hypot(fr[j], fi[j]);\n    }\n    var kLo = Math.max(1, Math.ceil(fLo * nFft / fs));\n    var kHi = Math.min(nb - 1, Math.floor(fHi * nFft / fs));\n    var best = kLo;\n    for (var k = kLo; k <= kHi; k++) if (acc[k] > acc[best]) best = k;\n    return best * fs / nFft;\n  }\n\n  /* ---------- WAV decode (mono 16-bit PCM data URI -> Float64 samples) ---------- */\n\n  function parseWavDataUri(uri) {\n    var bin = atob(uri.slice(uri.indexOf(',') + 1));\n    var bytes = new Uint8Array(bin.length);\n    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);\n    var dv = new DataView(bytes.buffer);\n    var pos = 12, fmt = null, dataOff = -1, dataLen = 0;   // skip RIFF/size/WAVE\n    while (pos + 8 <= bytes.length) {\n      var id = String.fromCharCode(bytes[pos], bytes[pos + 1], bytes[pos + 2], bytes[pos + 3]);\n      var sz = dv.getUint32(pos + 4, true);\n      if (id === 'fmt ') {\n        fmt = {\n          channels: dv.getUint16(pos + 10, true),\n          sampleRate: dv.getUint32(pos + 12, true),\n          bits: dv.getUint16(pos + 22, true),\n        };\n      } else if (id === 'data') { dataOff = pos + 8; dataLen = sz; }\n      pos += 8 + sz + (sz & 1);\n    }\n    if (!fmt || dataOff < 0) throw new Error('unsupported wav');\n    if (fmt.channels !== 1 || fmt.bits !== 16) throw new Error('expect mono 16-bit wav');\n    var n = Math.min(dataLen >> 1, (bytes.length - dataOff) >> 1);\n    var out = new Float64Array(n);\n    for (i = 0; i < n; i++) out[i] = dv.getInt16(dataOff + 2 * i, true) / 32768;\n    return { samples: out, sampleRate: fmt.sampleRate };\n  }\n\n  return {\n    pitchShift: pitchShift,\n    pitchShiftFormant: pitchShiftFormant,\n    measureF0: measureF0,\n    spectralPeak: spectralPeak,\n    formantEnvDb: formantEnvDb,\n    corr: corr,\n    parseWavDataUri: parseWavDataUri,\n  };\n})();\n";
   </script>
 
   
@@ -1009,6 +1205,12 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
       let MODE = 'dur';        // a key of the voice's worlds (glas().worlds)
       let DEGREE = 0;          // window start, -R..+R (two octaves each way) for the current world
       let TRANSPOSE = 0;       // whole-system shift, SHIFT_MIN..SHIFT_MAX
+      // izlog-niti (2026-11-23, spec §5.1): MODE / DEGREE / TRANSPOSE are the TARGET -- what the
+      // buttons and readouts show, changed at once by a press. SND is the SOUNDING state: what
+      // notes, the drone and the score use. applyTarget() copies the target into it; with the
+      // kitchen and the grid running that waits for the first beat at which every new pitch is
+      // ready (tick), otherwise it happens at once.
+      const SND = { mode: 'dur', degree: 0, transpose: 0 };
       let PLAYMODE = 'pjev';   // 'pjev' = sung taps (queue) | 'loop' = looped taps
       document.body.dataset.playmode = 'pjev';
                                // | 'drone' = held tile -1 octave | 'vjezba' = the exercise
@@ -1017,6 +1219,30 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
       let pendingItem = null;      // a mora tapped before READY, played once decoded
       const SHIFT_MIN = -18, SHIFT_MAX = 18;
       const QUEUE_CAP = 25;
+      // Pamćenje tonaliteta (2026-11-18; spec 2026-11-18-izlog-pamcenje-tonaliteta-design.md):
+      // every mora's transposed buffers share ONE page-wide memory of PITCH_CAP buffers (~0.2 MB
+      // each at 48 kHz, so ~120 MB), least recently used first. No per-mora cap and nothing is
+      // dropped on a Pomak or Ljestvica change: a spin through every pitch of a key stays warm,
+      // and pitches a new key shares with the old one too. Over the cap the least recently used
+      // buffer of ANY mora is forgotten and is made again on its next use. A new board (Glas)
+      // empties it. The held loop and the oscillator keep their own three per mora.
+      const PITCH_CAP = 600;
+      const PITCH_LRU = new Map();   // AudioBuffer -> { st, key }; Map order = least recent first
+      // izlog-niti: what the measuring pages read (nitiStats): vocoder passes on the main thread,
+      // pitches landed from the kitchen, and every switch of the sounding state.
+      const NITI_STATS = { mainVocoder: 0, landed: 0, switches: [] };
+      // niti-provjera G1: the first and the last press since the last switch (null = none pending)
+      const NITI_PRESS = { first: null, last: null };
+      function pitchTouch(buf, st, key) {
+        PITCH_LRU.delete(buf);
+        PITCH_LRU.set(buf, { st: st, key: key });
+        while (PITCH_LRU.size > PITCH_CAP) {
+          const old = PITCH_LRU.keys().next().value;
+          const e = PITCH_LRU.get(old);
+          PITCH_LRU.delete(old);
+          if (e.st.cache[e.key] === old) delete e.st.cache[e.key];
+        }
+      }
       // Typing tables, derived from TILES — never a transcribed kana table. Measured over
       // the 104 tiles extract_board() yields (2026-08-13): romaji 'ji' collides (じ/ぢ) and
       // 'zu' collides (ず/づ); first tile wins, deterministically, so じ/ず are typeable and
@@ -1165,17 +1391,111 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
       // R is the reach, two octaves of the world's degrees (2P), so degree -R lands on row 0. The degree names
       // a mora engraves on come from its nuclear vowel (glas().vowelDegree); at degree 0
       // dur/mol/yo are byte-identical to what imm_score.py holds, for kuroachia's map.
-      function world() { return glas().worlds[MODE]; }
+      function world() { return glas().worlds[MODE]; }       // the target's world (R clamps, the panel's P)
+      function sWorld() { return glas().worlds[SND.mode]; }  // the sounding world
       // Named degreeRow(), not slot(): "slot" already means the five vowel positions
       // throughout this build (see vowelDegree above and izlog_worlds.py's own docstrings)
       // -- this is the row index into world().off/.pitch, a different axis entirely.
-      function degreeRow() { return DEGREE + world().R; }
-      function offsets() { return world().off[degreeRow()]; }
+      function degreeRow() { return SND.degree + sWorld().R; }
+      function offsets() { return sWorld().off[degreeRow()]; }
+      // --- clef rule: begin (pure: no DOM, no page state; the tests lift it and run it in JXA)
+      // The clef is chosen from the pitches the board can sing in this state (world, Stupanj,
+      // Pomak, voice), never from the sentence: the same state always has the same clef, known
+      // before the first tap, and a tap can never change it (2026-11-20; notopis decision 6 of
+      // 2026-09-29, with the treble clef 8va added). Four clefs on one staff; the voice's own
+      // clef is left only when another one saves CLEF_SAVE ledger lines or more.
+      // Staff positions count diatonic steps, middle C (ABC "C") = 28; each pair is a clef's
+      // bottom and top line at SOUNDING pitch. The 8 clefs sound an octave from where they are
+      // written, and abcjs draws the 8 but does not move the notes, so clefOctave() moves them.
+      // 'bass-15' (two octaves down, 2026-11-20) takes the deepest states: Stupanj and Pomak both
+      // far down, where even the 8 left 4-7 ledger lines. The ORDER is the tie-break: clefFor
+      // keeps the first clef with the fewest lines, so bass-15 is last and a tie with the 8
+      // clef keeps the 8 (the home clef wins every tie, being the starting best).
+      var CLEF_STAFF = { 'bass-8': [11, 19], 'bass': [18, 26], 'treble': [30, 38], 'treble+8': [37, 45], 'bass-15': [4, 12] };
+      var CLEF_WRITTEN = { 'bass-8': 12, 'bass': 0, 'treble': 0, 'treble+8': -12, 'bass-15': 24 };
+      var CLEF_SAVE = 3;
+      // abcjs 6.6.3 has no 15 clef: it does not know "bass-15" and places the notes as in the
+      // treble clef. So the page draws the clef abcjs does know and swaps its 8 for a 15.
+      var CLEF_DRAWN = { 'bass-15': 'bass-8' };
+      // An ABC note ("^F,", "_B", "d'") -> its staff position. Accidentals do not move a note
+      // on the staff, so they are skipped.
+      function staffPos(tok) {
+        var m = /^[=^_]*([A-Ga-g])([,']*)$/.exec(tok);
+        var d = 'CDEFGAB'.indexOf(m[1].toUpperCase()) + (m[1] === m[1].toLowerCase() ? 35 : 28);
+        for (var i = 0; i < m[2].length; i++) d += m[2][i] === ',' ? -7 : 7;
+        return d;
+      }
+      // How many staff steps abcjs moves every note when it transposes `key` by t semitones:
+      // the letter distance from the old tonic to the tonic of the key it picks (a port of
+      // abcjs 6.6.3 keySignature, so D -13 lands on Db, not C#).
+      var KEY_PC = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6,
+                     G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 };
+      var KEYS_MAJOR = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+      var KEYS_MINOR = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'];
+      function staffSteps(key, t) {
+        if (t % 12 === 0) return t / 12 * 7;
+        var h = key[0], rest = key.substr(1);
+        if (rest[0] === 'b' || rest[0] === '#') { h += rest[0]; rest = rest.substr(1); }
+        var f = ((KEY_PC[h] + t) % 12 + 12) % 12;
+        var m = (rest[0] === 'm' ? KEYS_MINOR[f] : KEYS_MAJOR[f]) + rest;
+        var v = m.charCodeAt(0) - h.charCodeAt(0);
+        if (t > 0) {
+          if (v < 0) v += 7;
+          else if (v === 0 && (h[1] === '#' || m[1] === 'b')) v += 7;
+          return v + 7 * Math.floor(t / 12);
+        }
+        if (v > 0) v -= 7;
+        else if (v === 0 && (h[1] === 'b' || m[1] === '#')) v -= 7;
+        return v + 7 * Math.ceil(t / 12);
+      }
+      function ledgerLines(ds, staff) {
+        var n = 0;
+        ds.forEach(function (d) {
+          if (d < staff[0]) n += Math.floor((staff[0] - d) / 2);
+          else if (d > staff[1]) n += Math.floor((d - staff[1]) / 2);
+        });
+        return n;
+      }
+      // tokens: the window's ABC notes as the tables spell them; header: the world's ABC header
+      // (its K: key and its clef=, the voice's home clef); t: Pomak in semitones.
+      function clefFor(tokens, header, t) {
+        var key = /K:(\S+)/.exec(header)[1];
+        var home = /clef=(\S+)/.exec(header)[1];
+        var move = staffSteps(key, t);
+        var ds = tokens.map(function (tok) { return staffPos(tok) + move; });
+        var best = home, bestN = ledgerLines(ds, CLEF_STAFF[home]), homeN = bestN;
+        Object.keys(CLEF_STAFF).forEach(function (c) {
+          var n = ledgerLines(ds, CLEF_STAFF[c]);
+          if (n < bestN) { best = c; bestN = n; }
+        });
+        return homeN - bestN >= CLEF_SAVE ? best : home;
+      }
+      // abcjs names a transposed mode as <its major-table tonic> + mode and looks that name up in
+      // its own key table, which has no Db or Ab Phrygian and no Db, Eb or Ab Locrian: there it
+      // throws and the score vanished (found 2026-11-20). Exactly in those states the key is
+      // written as its relative major, which has the same key signature; every state abcjs
+      // could already draw keeps its header byte for byte. ABCJS_NO_MODE lists the missing
+      // tonics; MODE_TO_MAJOR is the semitones from a mode's tonic up to its relative major.
+      var ABCJS_NO_MODE = { Phr: ['Db', 'Ab'], Loc: ['Db', 'Eb', 'Ab'] };
+      var MODE_TO_MAJOR = { Phr: 8, Loc: 1 };
+      function drawnHeader(header, t) {
+        var m = /K:([A-G][b#]?)(Phr|Loc)\b/.exec(header);
+        if (!m || t % 12 === 0) return header;
+        var pc = KEY_PC[m[1]];
+        if (ABCJS_NO_MODE[m[2]].indexOf(KEYS_MAJOR[((pc + t) % 12 + 12) % 12]) < 0) return header;
+        return header.replace(m[0], 'K:' + KEYS_MAJOR[(pc + MODE_TO_MAJOR[m[2]]) % 12]);
+      }
+      // The extra semitones abcjs must move the notes so they sit where the clef in `abc` reads them.
+      function clefOctave(abc) {
+        var m = /clef=(\S+)/.exec(abc);
+        return (m && CLEF_WRITTEN[m[1]]) || 0;
+      }
+      // --- clef rule: end
       // A drone is a PEDAL: a fixed point the pentachord slides around, so its pitch must
       // not travel with the degree window -- anchored to the world's home degree (row R,
       // i.e. k=0) instead of degreeRow(). Pomak still carries it, because Pomak transposes
       // the whole system, reference point included, not just the window inside it.
-      function homeOffsets() { return world().off[world().R]; }
+      function homeOffsets() { return sWorld().off[sWorld().R]; }
 
       // The lyric under a sokuon is the consonant it doubles, taken from the FOLLOWING
       // mora: っ + te -> "t", っ + ko -> "k". Hepburn's one exception is っ + chi -> "t"
@@ -1209,7 +1529,7 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
       // tone (the voice's vjezba.abc2) under yo's header (vjezba.header2: the bass clef at the
       // men's octave, the treble at the women's). Without it: by vowel, as always.
       function seqToAbc(seq, tones) {
-        const pitch = world().pitch[degreeRow()];
+        const pitch = sWorld().pitch[degreeRow()];
         const music = [];
         const romajiSyls = [];       // one syllable per sounding note, in order
         const kanaSyls = [];         // kept in step with it
@@ -1259,17 +1579,81 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
         // all. A separator never changes which note a syllable lands on, only what is drawn.
         const romajiLine = romajiSyls.join(' ');
         if (!romajiLine) return null;              // nothing to engrave
-        return 'X:1\nM:none\nL:1/4\n' + (tones ? glas().vjezba.header2 : world().header) + '\n' +
+        // The clef comes from the window -- the five vowel pitches, or the vježba's two tones --
+        // never from this sentence (clefFor, above).
+        const head = tones ? glas().vjezba.header2 : sWorld().header;
+        const drawn = drawnHeader(head, SND.transpose);
+        const clef = clefFor(tones ? [glas().vjezba.abc2.lo, glas().vjezba.abc2.hi] : Object.values(pitch), drawn, SND.transpose);
+        return 'X:1\nM:none\nL:1/4\n' + drawn.replace(/clef=\S+/, 'clef=' + clef) + '\n' +
                music.join(' ') + ' |]\nw: ' + romajiLine +
                '\nw: ' + kanaSyls.join(' ') + '\n';
       }
 
       const scoreEl = document.getElementById('score');
       const scorePaper = document.getElementById('score-paper');
+      // The 15 under the bass clef (2026-11-20). abcjs draws the clef as a group of two paths,
+      // the F clef and its little 8 (measured); the 8 is replaced by abcjs's own digits 1 and 5,
+      // taken once from a time signature "M:15" drawn off-screen, scaled to the 8's height and
+      // centred where it stood -- the same engraving as every other digit on the paper. Should
+      // the digits ever not be found, a plain "15" is written instead: never a wrong 8.
+      let fifteenDigits;          // undefined = not looked yet, null = not found
+      function fifteenGlyph() {
+        if (fifteenDigits !== undefined) return fifteenDigits;
+        fifteenDigits = null;
+        const tmp = document.createElement('div');
+        tmp.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden';
+        document.body.appendChild(tmp);
+        try {
+          window.ABCJS.renderAbc(tmp, 'X:1\nM:15\nL:1/4\nK:C\nC |]\n', { add_classes: true });
+          const ts = tmp.querySelector('.abcjs-time-signature');
+          const paths = ts ? ts.querySelectorAll('path') : [];
+          if (paths.length === 2) {
+            const b = ts.getBBox();
+            fifteenDigits = { ds: [paths[0].getAttribute('d'), paths[1].getAttribute('d')],
+                              x: b.x, y: b.y, w: b.width, h: b.height };
+          }
+        } finally { tmp.remove(); }
+        return fifteenDigits;
+      }
+      function clefFifteen(paper) {
+        const clef = paper.querySelector('.abcjs-clef');
+        const parts = clef ? clef.querySelectorAll('path') : [];
+        if (parts.length !== 2) return;
+        const eight = parts[1];
+        const b = eight.getBBox();
+        const NS = eight.namespaceURI;      // the SVG namespace, without a URL in the page
+        const g = document.createElementNS(NS, 'g');
+        const digits = fifteenGlyph();
+        if (digits) {
+          const s = b.height / digits.h;
+          const tx = b.x + b.width / 2 - s * (digits.x + digits.w / 2);
+          const ty = b.y + b.height / 2 - s * (digits.y + digits.h / 2);
+          g.setAttribute('transform', 'translate(' + tx + ' ' + ty + ') scale(' + s + ')');
+          digits.ds.forEach(function (d) {
+            const p = document.createElementNS(NS, 'path');
+            p.setAttribute('d', d);
+            g.appendChild(p);
+          });
+        } else {
+          const t = document.createElementNS(NS, 'text');
+          t.setAttribute('x', b.x + b.width / 2);
+          t.setAttribute('y', b.y + b.height);
+          t.setAttribute('text-anchor', 'middle');
+          t.setAttribute('font-size', b.height);
+          t.setAttribute('stroke', 'none');
+          t.textContent = '15';
+          g.appendChild(t);
+        }
+        g.setAttribute('class', 'clef-15');
+        eight.replaceWith(g);
+      }
       function renderScore(seq, tones) {
         const abc = (seq && seq.length) ? seqToAbc(seq, tones) : null;
         if (!abc) {
-          scoreEl.hidden = true;
+          // Nothing to engrave. In loop the paper stays open, empty and ready for the first
+          // tap; it is blank white, with no clef: the staff arrives with the first note, so an
+          // empty paper can never show a key that a scale change has since replaced.
+          scoreEl.hidden = PLAYMODE !== 'loop';
           scoreEl.dataset.abc = '';
           scorePaper.innerHTML = '';
           return;
@@ -1278,9 +1662,13 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
         // and a hidden element measures zero. dataset.abc is committed only after a
         // successful draw, so what the attribute promises is always what is on screen.
         scoreEl.hidden = false;
+        // A 15 clef is drawn as the 8 clef abcjs knows, then its 8 becomes a 15 (clefFifteen).
+        // The notes are moved by the 15's two octaves (clefOctave reads the real clef in `abc`).
+        const fifteen = abc.indexOf('clef=bass-15') >= 0;
         try {
-          window.ABCJS.renderAbc('score-paper', abc,
-                                 { responsive: 'resize', visualTranspose: TRANSPOSE });
+          window.ABCJS.renderAbc('score-paper', fifteen ? abc.replace('clef=bass-15', 'clef=' + CLEF_DRAWN['bass-15']) : abc,
+                                 { responsive: 'resize', visualTranspose: SND.transpose + clefOctave(abc), add_classes: true });
+          if (fifteen) clefFifteen(scorePaper);
           scoreEl.dataset.abc = abc;
         } catch (e) {                       // leave nothing half-drawn behind
           console.error('notation', e);
@@ -1298,7 +1686,15 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
         lastTones = tones || null;
         renderScore(seq, lastTones);
       }
-      let pendingSeq = null;     // typed before decoding finished; runs once READY
+      // Loop u notni zapis (2026-11-20, first round): every tap the loop takes is
+      // engraved at once, so the staff grows tile by tile. A snapshot, so the pushes after it
+      // reach the paper only through their own call. Emptying the loop (Stop, re-tap of
+      // "loop") leaves the last drawing in place. 64 notes draw in 1-2 ms (measured in the
+      // browser pane), well inside the 60 ms the first beat waits, so there is no deferral.
+      function engraveLoop() {
+        engrave(loopSeq.slice(), null);
+      }
+      let pendingSeq = null;    // typed before decoding finished; runs once READY
       const textIn = document.getElementById('text-in');
       const neCitamEl = document.getElementById('ne-citam');
 
@@ -1309,9 +1705,12 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
         if (!seq || !seq.length) return;
         if (!READY) { pendingSeq = seq; return; }   // Enter was the unlocking gesture
         if (PLAYMODE === 'drone') return;           // a drone is already an endless hold
-        if (PLAYMODE === 'loop') { loopSeq = seq.slice(); loopPos = 0; startGrid(); return; }
+        if (PLAYMODE === 'loop') { loopSeq = seq.slice(); loopPos = 0; startGrid(); if (NITI) scheduleWarm(); return; }
         pjevClear();                                // confirming clears and restarts
         seq.forEach(function (it) { pjevPush(it, null); });   // no cap: typing is deliberate
+        // izlog-niti (spec §5.6): with no grid running a typed sentence starts when ALL its moras
+        // are ready, so it never meets a cold one mid-sentence; the page does not freeze meanwhile
+        if (NITI && !gridTimer) { pjevWaitFor(pjevQueue.map(function (it, i) { return isBeatMark(it) ? null : entryOf(pjevQueue, i); })); return; }
         pjevKick();                                 // a parked grid starts now (spec 3.1)
       }
 
@@ -1798,15 +2197,29 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
       // the vježba's one or two tones, an offset the caller gives (spec 4.3). Pomak applies to both.
       // One formula for playBeat and for the vježba's pre-warm.
       function effOf(item, off) {
-        return TRANSPOSE + (off === undefined ? offsets()[item.vowel] : off);
+        return effIn(SND, item, off);
+      }
+      // a mora's shift in any state (the sounding one, the target, a field of the Stupanj board)
+      function effIn(state, item, off) {
+        if (off !== undefined) return state.transpose + off;
+        const w = glas().worlds[state.mode];
+        return state.transpose + w.off[state.degree + w.R][item.vowel];
       }
       // The gate cuts only the LAST beat of a slot (spec decision 2), so a ー stays a beat longer
       // than its mora at every gate.
       function gatedLen(slot, beat) {
         return Math.max(MIN_NOTE, slot - (1 - GATE_PCT / 100) * beat);
       }
+      // The sung path's test (spec 7.1.6), lifted out of playBeat so the ready set (izlog-niti)
+      // can ask it before any transposed buffer exists: every buffer of a mora is its clip's length.
+      function wantsHeld(item, want) {
+        const d = item.clipSeconds();
+        return want > d || want + RELEASE > d + RELEASE_DEFAULT;
+      }
+      function needsHeld(item, beats) { return wantsHeld(item, gatedLen(beatDur() * beats, beatDur())); }
       function playBeat(item, time, dur, off) {
         try {
+          const stT0 = DIJAG_ST && stSkok ? performance.now() : 0;
           const c = ctx();
           const eff = effOf(item, off);
           const buf = item.bufferFor(eff);
@@ -1829,10 +2242,11 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
           // release counts too (its ring would run off the end of the clip).
           let held = null, toOsc = false;
           if (plan) toOsc = want + RELEASE > plan.joinEnd + RELEASE_DEFAULT;
-          else if (want > buf.duration || want + RELEASE > buf.duration + RELEASE_DEFAULT) {
+          else if (wantsHeld(item, want)) {
             held = item.heldBufferFor(eff);
           }
           const late = Math.max(0, c.currentTime - time);
+          if (DIJAG_ST && stSkok) stLinija(late, performance.now() - stT0);
           if (late > 0) time = c.currentTime;
           const len = Math.max(MIN_NOTE, Math.min(want, dur - late));
           if (held) {
@@ -1892,6 +2306,7 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
       // showTiho at load (a saved Pogled that hides Trajanje reaches its VJ line), so every read
       // of VJ that can run at load asks this first. Set true right after the injection.
       let vjGotov = false;
+      let stGotov = false;         // ST (the degree panel) exists from its injection on
       let boardHeld = null;        // { note, owner } while a board press sounds
       function boardHolds() {
         return (PLAYMODE === 'pjev' && vjGotov && VJ.trajanje() === 'drzi') || (PLAYMODE === 'drone' && !DRONE_LOCK);
@@ -1906,18 +2321,61 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
       function boardPress(item, owner, level) {
         dijagSay('steal');
         boardChoke();
-        boardHeld = { note: playBeat(level !== 1 ? atLevel(item, level) : item, ctx().currentTime, HOLD_MAX_S),
+        const it = level !== 1 ? atLevel(item, level) : item;
+        const e = noteEntry(it, HOLD_MAX_S);
+        if (NITI && !isReady(e)) {
+          // izlog-niti (spec §5.6): a cold pitch is waited for, not computed here; a lift or a
+          // steal before it comes ends the press silently (boardChoke drops this pending one)
+          const pend = boardHeld = { note: { release: nitiNoop }, owner: owner, t0: performance.now() };
+          const arrived = function () {
+            if (boardHeld !== pend) return;
+            const now = noteEntry(it, HOLD_MAX_S);  // the sounding state may have switched meanwhile
+            if (!isReady(now)) { prepare(now.item, now.shift, now.want, IzlogNiti.PRIO.TAP, arrived); return; }
+            boardHeld = { note: playBeat(it, ctx().currentTime, HOLD_MAX_S), owner: owner, t0: pend.t0 };
+          };
+          prepare(e.item, e.shift, e.want, IzlogNiti.PRIO.TAP, arrived);
+          return;
+        }
+        boardHeld = { note: playBeat(it, ctx().currentTime, HOLD_MAX_S),
                       owner: owner, t0: performance.now() };
+      }
+      // izlog-niti: the ready-set entry of one note at the sounding state, as playBeat will play it
+      function noteEntry(item, dur, off) {
+        return { item: item, shift: effOf(item, off),
+                 want: { osc: !!item.oscFor, held: !item.oscFor && wantsHeld(item, gatedLen(dur, beatDur())) } };
+      }
+      // ...and of a drone (a pedal: the clip's oscillator, or the held loop on the sung voice)
+      function droneEntry(item, state) {
+        return { item: item, shift: droneEffIn(state || SND, item), want: { osc: !!item.oscFor, held: !item.oscFor } };
+      }
+      // A drone press with a cold pitch waits for it (spec §5.6); a lift, Stop or another drone
+      // press meanwhile cancels it. A warm one starts at once, as today.
+      let dronePending = null;
+      function dronePress(item, owner) {
+        dronePending = null;
+        const e = droneEntry(item);
+        if (!NITI || isReady(e)) { startDrone(item, false, owner); return; }
+        const tok = dronePending = { item: item, owner: owner === undefined ? null : owner };
+        const arrived = function () {
+          if (dronePending !== tok) return;
+          const now = droneEntry(item);           // the sounding state may have switched meanwhile
+          if (!isReady(now)) { prepare(now.item, now.shift, now.want, IzlogNiti.PRIO.TAP, arrived); return; }
+          dronePending = null;
+          startDrone(item, false, owner);
+        };
+        prepare(e.item, e.shift, e.want, IzlogNiti.PRIO.TAP, arrived);
       }
       function boardLift(owner) {
         if (typeof owner === 'string') dijagSay('lift');   // a Hardver key ('k:') or MIDI ('m:')
         if (boardHeld && boardHeld.owner === owner) boardChoke();
         if (drone && drone.owner !== null && drone.owner === owner) stopDrone();
+        if (dronePending && dronePending.owner !== null && dronePending.owner === owner) dronePending = null;
       }
       // A lift that never arrives (alt-tab, an OS dialog, the page hidden) must not leave a note ringing.
       function boardDropHeld() {
         boardChoke();
         if (drone && drone.owner !== null) stopDrone();
+        if (dronePending && dronePending.owner !== null) dronePending = null;
       }
       function syncBoardHold() {   // CSS: touch-action none on the tiles while a press is a hold
         board.classList.toggle('drzi', boardHolds());
@@ -1939,9 +2397,28 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
       // number): it is replayed once at tempo length. A developer line, not copy: no Croatian in it, so no EN label. Without the
       // parameter there is no element and no listener. The listeners are registered here, before
       // the board's own lift listeners, so they name the event first in either at-target order.
-      const DIJAG = new URLSearchParams(location.search).get('dijag') === 'drzi';
+      const DIJAG_KIND = new URLSearchParams(location.search).get('dijag');
+      const DIJAG = DIJAG_KIND === 'drzi';
+      const DIJAG_ST = DIJAG_KIND === 'stupnjevi';
       const DIJAG_LINES = 6;
       let dijagEl = null, dijagWhy = null;
+      // ?dijag=stupnjevi: how late the first syllable starts after a degree jump from any
+      // source (late = the scheduled time already past; compute = the buffer fetches before it,
+      // both in ms). A developer line, English only. Without the parameter: no element, no timing.
+      let stSkok = null;
+      let stEl = null;
+      function stLinija(late, compute) {
+        const old = stEl.textContent ? stEl.textContent.split('\n') : [];
+        const line = stSkok.from + '\u2192' + stSkok.to + '  late ' + Math.round(late * 1000) + '  compute ' + Math.round(compute);
+        stEl.textContent = [line].concat(old).slice(0, DIJAG_LINES).join('\n');
+        stSkok = null;
+      }
+      if (DIJAG_ST) {
+        stEl = document.createElement('div');
+        stEl.id = 'stupnjevi-dijag';
+        stEl.style.cssText = 'white-space: pre; font: 13px/1.4 ui-monospace, monospace; padding: 4px 16px; height: 8.4em; overflow: hidden;';
+        document.getElementById('controls').after(stEl);
+      }
       // The reason holds only while the event that named it is being dispatched (window.event):
       // a Stop click that follows a pointerup in the same task is a 'stop', not a 'pointerup'.
       function dijagSay(kind) {
@@ -2021,12 +2498,18 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
         // The newest beat went out empty and its window has closed: the sequence is over. A tap
         // that is waiting (none should be; pjevKick re-anchors) restarts now, never strands.
         if (lastBeat && !lastBeat.any && c.currentTime > lastBeat.time + gEff(lastBeat.dur)) {
-          if (pjevQueue.length) { stopGrid(); startGridNow(); } else stopGrid();
+          if (pjevQueue.length) { stopGrid(); pjevStart(); } else stopGrid();
           return;
         }
         if (nextBeatTime < c.currentTime) nextBeatTime = c.currentTime;   // catch up after a throttled background tab
         while (nextBeatTime < c.currentTime + SCHEDULE_AHEAD) {
           if (lastBeat && !lastBeat.any) break;    // hold on the empty beat: a late tap may still join it
+          // izlog-niti (spec §5.2): a pending switch happens on this beat only when every pitch
+          // the target needs is ready; until then the beat plays the sounding (old) state.
+          if (NITI && switchPending() && maySwitchOn(nextBeatTime)) {
+            if (readySet(targetState()).every(isReady)) applyTarget(nextBeatTime);
+            else orderReadySet();
+          }
           // Engage a pending speed BEFORE beatDur(): a note is measured on its first beat
           // (spec 3.1), so the new factor must already be in force when this beat is sized.
           // An empty loop has no pass to wait for, so it falls back to the next beat.
@@ -2040,7 +2523,13 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
             beatOf(loopSeq[i], holdsAfter(loopSeq, i + 1), nextBeatTime, dur);
             loopPos = step[1]; played = true;                   // every entry uses up its beat
           }
-          if (pjevQueue.length) {
+          if (pjevQueue.length && NITI && !pjevHeadReady()) {
+            // izlog-niti (spec §5.6): a cold head holds, in tempo -- the beat counts as played so
+            // the grid neither parks nor ends the sequence; it plays on the first beat it is ready
+            const e = entryOf(pjevQueue, 0);
+            prepare(e.item, e.shift, e.want, IzlogNiti.PRIO.TAP, nitiNoop);
+            played = true;
+          } else if (pjevQueue.length) {
             const it = pjevShift(nextBeatTime);
             beatOf(it, holdsAfter(pjevQueue, 0), nextBeatTime, dur);
             played = pjevHad = true;        // any entry counts, so the grid never parks mid-sentence
@@ -2097,11 +2586,14 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
       function pjevKick() {
         wake();                     // every path: Enter and a remembered tap have no wake of their own
         const c = ctx();
-        if (!gridTimer) { startGridNow(); return 'now'; }
+        if (pjevWaitTok) return 'wait';                 // izlog-niti: a start is waiting for its pitch
+        if (!gridTimer) return pjevStart();
         if (lastBeat && !lastBeat.any && c.currentTime > lastBeat.time + gEff(lastBeat.dur)) {
-          stopGrid(); startGridNow(); return 'now';
+          stopGrid(); return pjevStart();
         }
-        if (pjevQueue.length && lastBeat && !lastBeat.pjev && c.currentTime <= lastBeat.time + gEff(lastBeat.dur)) {
+        // a cold head never joins the open beat: playBeat would compute it here, under the loop
+        if (pjevQueue.length && lastBeat && !lastBeat.pjev && c.currentTime <= lastBeat.time + gEff(lastBeat.dur) &&
+            (!NITI || pjevHeadReady())) {
           const it = pjevShift(lastBeat.time);
           // late, playBeat starts it now: it keeps its own length but never runs into the next beat
           beatOf(it, holdsAfter(pjevQueue, 0), lastBeat.time, lastBeat.dur);
@@ -2110,9 +2602,44 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
         }
         return 'queued';
       }
+      // izlog-niti (spec §5.6): the ready-set entry of the pjev mora at list[i] at the SOUNDING state,
+      // with the beats it will last; whether the queue's head is ready; and a start that waits.
+      function entryOf(list, i) {
+        const it = list[i];
+        return { item: it, shift: effOf(it),
+                 want: { osc: !!it.oscFor, held: !it.oscFor && needsHeld(it, 1 + holdsAfter(list, i + 1)) } };
+      }
+      function pjevHeadReady() { return isBeatMark(pjevQueue[0]) || isReady(entryOf(pjevQueue, 0)); }
+      let pjevWaitTok = null;       // a start waiting for its pitches (Stop and a new board drop it)
+      // The grid starts with the first mora ready: at once when it is (today), else when the
+      // kitchen has it (a tap returns 'wait'; more taps only queue meanwhile).
+      function pjevStart() {
+        if (NITI) {
+          const i = pjevQueue.findIndex(function (it) { return !isBeatMark(it); });
+          if (i >= 0 && !isReady(entryOf(pjevQueue, i))) { pjevWaitFor([entryOf(pjevQueue, i)]); return 'wait'; }
+        }
+        startGridNow();
+        return 'now';
+      }
+      function pjevWaitFor(entries) {
+        const tok = pjevWaitTok = {};
+        let left = 1;
+        function one() {
+          if (--left > 0 || pjevWaitTok !== tok) return;
+          pjevWaitTok = null;
+          if (pjevQueue.length && !gridTimer) pjevStart();   // re-checked: the head may have changed
+        }
+        entries.forEach(function (e) {
+          if (!e || isReady(e)) return;
+          left++;
+          prepare(e.item, e.shift, e.want, IzlogNiti.PRIO.TAP, one);
+        });
+        one();
+      }
       function stopGrid() {
         if (gridTimer) { clearInterval(gridTimer); gridTimer = null; }
         lastBeat = null;            // the next pjev tap is a first mora
+        if (switchPending()) applyTarget();   // izlog-niti: no grid, nothing to wait for
       }
       // Stop means stop: clear what would be scheduled, duck the master, and end every note
       // already scheduled or sounding (liveSources, the drone included) inside the duck.
@@ -2124,13 +2651,17 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
       let stopUntil = 0;            // audio time when the master is back at 1 after the last Stop
       function stopAll() {
         pjevClear();                // clear FIRST, so tick cannot schedule into the duck
+        pjevWaitTok = null;         // izlog-niti: no start is waiting any more
+        dronePending = null;        // ...nor a drone press
         loopSeq = []; loopPos = 0;
         stopDrone();
         boardChoke();               // a held board note ends with the rest
         stopGrid();
         clearLights();              // no light may outlive the sound it stood for
         disarm();                   // Stop is a clean slate: no sign stays armed
-        FACTOR = PENDING = 1;       // ...and no speed press: back to the plain tempo
+        // Brzina is a setting and survives Stop (2026-11-26: Stop = "zaustavi zvuk").
+        // A speed still waiting for its beat engages now: no grid, no beat to wait for.
+        FACTOR = PENDING;
         showSpeed();
         VJ.reset();                 // the exercise rewinds; its phrase and tones stay
         try {
@@ -2147,7 +2678,7 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
           liveSources.forEach(function (s) { try { s.stop(t + STOP_DUCK); } catch (e) {} });
           liveSources.clear();
         } catch (e) { console.error('stop', e); }
-        showTiho();                 // last, after the duck is scheduled: the quiet line forgets the speed
+        showTiho();                 // last, after the duck is scheduled: the quiet line follows the speed
       }
       document.getElementById('stop-btn').addEventListener('click', stopAll);
 
@@ -2198,7 +2729,7 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
         }
         return out;
       }
-      function stopDrone() {
+      function stopDrone(at) {
         if (!drone) return;
         const d = drone;
         drone = null;
@@ -2206,22 +2737,36 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
         d.item.tile.classList.remove('droning');
         try {
           const c = ctx();
-          d.gain.gain.setTargetAtTime(0, c.currentTime, 0.05);
+          const t = at === undefined ? c.currentTime : Math.max(at, c.currentTime);   // izlog-niti: on a beat
+          // Stopped before its parts start (a follow scheduled on a beat, then a Stop or a steal
+          // first; niti-provjera 2026-11-27): it never sounds. Its gain's events at d.tA would
+          // otherwise run after the fade, and the parts would play until a hard cut at t + 0.3.
+          const early = t < d.tA;
+          if (early) {
+            d.gain.gain.cancelScheduledValues(t);
+            d.gain.gain.setValueAtTime(0, t);
+          } else d.gain.gain.setTargetAtTime(0, t, 0.05);
           d.parts.forEach(function (s) {
-            try { s.stop(c.currentTime + 0.3); } catch (e) { try { s.stop(); } catch (_) {} }
+            try { s.stop(early ? d.tA : t + 0.3); } catch (e) { try { s.stop(); } catch (_) {} }
           });
         } catch (e) { console.error(e); }
       }
       // The drone's pitch: its vowel in the world's HOME window (a pedal: the degree does not
       // move it), an octave down, at the current Pomak.
       function droneEff(item) {
-        return TRANSPOSE + homeOffsets()[item.vowel] - 12;
+        return droneEffIn(SND, item);
+      }
+      function droneEffIn(state, item) {
+        const w = glas().worlds[state.mode];
+        return state.transpose + w.off[w.R][item.vowel] - 12;
       }
       // follow: the key or the scale moved under a sounding drone. It glides in with no new
       // attack -- from inside its loop, or on a synth voice on the oscillator alone -- while the old
       // one fades out (the rule of 2026-08-18: fade out, fade in). A first press on a synth voice
       // is the clip with its consonant, and the oscillator from the join on.
-      function startDrone(item, follow, owner) {
+      // `at` (izlog-niti): the audio time of the beat a switch happens on; the follow glides in
+      // there, and the old drone fades from there. Without it: now.
+      function startDrone(item, follow, owner, at) {
         try {
           const eff = droneEff(item);
           // the slow part: the old drone plays on meanwhile
@@ -2229,22 +2774,23 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
           const held = plan ? null : item.heldBufferFor(eff);
           const t0 = follow && drone ? drone.t0 : performance.now();   // ?dijag=drzi
           dijagSay(follow ? 'follow' : 'steal');
-          stopDrone();
+          stopDrone(at);
           dijagWhy = null;
           const c = ctx();
+          const tA = at === undefined ? c.currentTime : Math.max(at, c.currentTime);
           wake();
           const g = c.createGain();
           if (follow) {                        // mirrors stopDrone's fade-out
-            g.gain.setValueAtTime(0, c.currentTime);
-            g.gain.setTargetAtTime(0.5, c.currentTime, 0.05);
+            g.gain.setValueAtTime(0, tA);
+            g.gain.setTargetAtTime(0.5, tA, 0.05);
           } else g.gain.value = 0.5;
           g.connect(master());
           const parts = [];
-          if (plan && follow) parts.push(IzlogOsc.alone(c, plan, g, c.currentTime));
+          if (plan && follow) parts.push(IzlogOsc.alone(c, plan, g, tA));
           else {
             const src = c.createBufferSource();
             if (plan) {
-              const t = c.currentTime, osc = IzlogOsc.join(c, plan, g, t);
+              const t = tA, osc = IzlogOsc.join(c, plan, g, t);
               src.buffer = item.bufferFor(eff);
               src.connect(osc.clipIn);
               src.start(t);
@@ -2255,7 +2801,7 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
               src.loopStart = held.loopStart;
               src.loopEnd = held.loopEnd;
               src.connect(g);
-              src.start(0, follow ? held.loopStart : 0);
+              src.start(at === undefined ? 0 : tA, follow ? held.loopStart : 0);
             }
             parts.push(src);
           }
@@ -2263,7 +2809,7 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
             liveSources.add(s); s.onended = function () { liveSources.delete(s); };
           });
           item.tile.classList.add('droning');
-          drone = { item: item, parts: parts, gain: g, eff: eff, owner: owner === undefined ? null : owner, t0: t0 };
+          drone = { item: item, parts: parts, gain: g, eff: eff, owner: owner === undefined ? null : owner, tA: tA, t0: t0 };
         } catch (err) { console.error(err); }
       }
       // Ljestvica and Pomak move the system, and nothing that is playing stops for it (the
@@ -2276,21 +2822,114 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
       const DRONE_FOLLOW_MS = 250;
       let droneFollow = null;
       function systemChanged() {
-        if (lastSeq) renderScore(lastSeq, lastTones);   // same sentence, new key / new scale
-        showTiho();
+        targetChanged();                                 // same sentence, new key / new scale; the drone follows
         scheduleWarm();
-        clearTimeout(droneFollow);
-        droneFollow = setTimeout(function () {
-          if (drone && drone.eff !== droneEff(drone.item)) startDrone(drone.item, true, drone.owner);
-        }, DRONE_FOLLOW_MS);
+        if (PLAYMODE === 'vjezba' && vjGotov) VJ.warm();   // the phrase sings at new shifts (2026-11-20)
+      }
+      // izlog-niti: the target as a state, and whether the sounding state still differs from it.
+      function targetState() { return { mode: MODE, degree: DEGREE, transpose: TRANSPOSE }; }
+      // A press moved the target. With no kitchen, or nothing on the grid, it sounds at once
+      // (today's rule). Otherwise the queued orders for an earlier target are dropped (last
+      // press wins) and this target's pitches are ordered; tick() switches when they are ready.
+      function targetChanged() {
+        if (!NITI || !gridTimer) { applyTarget(); return; }   // at once: the switch is its own press
+        const p = performance.now();
+        if (NITI_PRESS.first === null) NITI_PRESS.first = p;
+        NITI_PRESS.last = p;
+        // back to what already sounds: no switch will come, so no press is pending either
+        if (!switchPending()) NITI_PRESS.first = NITI_PRESS.last = null;
+        nitiCancel([IzlogNiti.PRIO.NOW]);
+        orderReadySet();
+        showTiho();                          // the Pogled line is a readout of the target (review I4)
+      }
+      // The ready set (spec §5.3): every pitch the target needs before the switch, in the order
+      // it will play from the next beat -- the loop from where it stands, the pjev queue, the
+      // drone -- each mora@shift once, with what it needs besides its buffer.
+      function readySet(state) {
+        const out = [], seen = {};
+        function add(item, shift, want) {
+          const k = item.kana + '@' + shift;
+          const e = seen[k];
+          if (e) { e.want.osc = e.want.osc || want.osc; e.want.held = e.want.held || want.held; return; }
+          seen[k] = { item: item, shift: shift, want: want };
+          out.push(seen[k]);
+        }
+        function addMora(list, i) {
+          const it = list[i];
+          if (!it || isBeatMark(it)) return;
+          add(it, effIn(state, it), { osc: !!it.oscFor, held: !it.oscFor && needsHeld(it, 1 + holdsAfter(list, i + 1)) });
+        }
+        if (VJ.running()) {                        // the vježba plays alone: its phrase, both tones (§5.7)
+          VJ.units(undefined, state).forEach(function (u) { add(u.it, u.eff, VJ.unitWant(u)); });
+          return out;
+        }
+        const n = loopSeq.length;
+        for (let k = 0; k < n; k++) addMora(loopSeq, (loopPos + k) % n);
+        for (let i = 0; i < pjevQueue.length; i++) addMora(pjevQueue, i);
+        if (drone) add(drone.item, droneEffIn(state, drone.item), { osc: !!drone.item.oscFor, held: !drone.item.oscFor });
+        return out;
+      }
+      function isReady(e) {
+        return e.item.hasBuffer(e.shift) && (!e.want.osc || e.item.hasOsc(e.shift)) &&
+               (!e.want.held || e.item.hasHeld(e.shift));
+      }
+      // idempotent: the kitchen keeps one job per mora@shift
+      function orderReadySet() {
+        readySet(targetState()).forEach(function (e) {
+          if (!isReady(e)) prepare(e.item, e.shift, e.want, IzlogNiti.PRIO.NOW, nitiNoop);
+        });
+      }
+      // The one place that says whether a switch may happen on a beat (Kvant "krug" later adds
+      // "and it is the top of the loop", spec §5.2).
+      function maySwitchOn(time) { return true; }
+      function switchPending() {
+        return SND.mode !== MODE || SND.degree !== DEGREE || SND.transpose !== TRANSPOSE;
+      }
+      // The switch: the sounding state becomes the target, and what shows or holds it follows --
+      // the score is redrawn, the Pogled line, and a drone whose pitch moved (a Ljestvica or
+      // Pomak change; a Stupanj step leaves the pedal) glides to it once the clicks settle.
+      function applyTarget(at) {
+        const from = { mode: SND.mode, degree: SND.degree, transpose: SND.transpose };
+        SND.mode = MODE; SND.degree = DEGREE; SND.transpose = TRANSPOSE;
+        if (from.mode !== SND.mode || from.degree !== SND.degree || from.transpose !== SND.transpose) {
+          const t = performance.now();
+          const soundAt = at === undefined ? t : t + Math.max(0, at - ctx().currentTime) * 1000;
+          NITI_STATS.switches.push({ t: t, firstPress: NITI_PRESS.first === null ? t : NITI_PRESS.first,
+                                     lastPress: NITI_PRESS.last === null ? t : NITI_PRESS.last,
+                                     soundAt: soundAt, from: from, to: targetState() });
+        }
+        NITI_PRESS.first = NITI_PRESS.last = null;
+        if (lastSeq) renderScore(lastSeq, lastTones);
+        showTiho();
+        if (from.mode !== SND.mode || from.transpose !== SND.transpose) {
+          clearTimeout(droneFollow);
+          if (at !== undefined) {               // on a beat, its pitch already ready: glide in there
+            if (drone && drone.eff !== droneEff(drone.item)) startDrone(drone.item, true, drone.owner, at);
+          } else droneFollow = setTimeout(function () {
+            if (!drone || drone.eff === droneEff(drone.item)) return;
+            const d = drone, e = droneEntry(d.item);
+            // izlog-niti: the old drone plays on while the kitchen computes the new pitch
+            if (NITI && !isReady(e)) {
+              const arrived = function () {
+                if (drone !== d || drone.eff === droneEff(drone.item)) return;
+                const now = droneEntry(d.item);       // a newer press may have moved it again
+                if (NITI && !isReady(now)) { prepare(now.item, now.shift, now.want, IzlogNiti.PRIO.TAP, arrived); return; }
+                startDrone(drone.item, true, drone.owner);
+              };
+              prepare(e.item, e.shift, e.want, IzlogNiti.PRIO.TAP, arrived);
+              return;
+            }
+            if (drone && drone.eff !== droneEff(drone.item)) startDrone(drone.item, true, drone.owner);
+          }, DRONE_FOLLOW_MS);
+        }
       }
       // A degree step is NOT a system change: the drone is a PEDAL, so it keeps sounding
       // its held pitch while the pentachord slides around it, and pending taps stay queued
       // (settings are read at dequeue time). Only the staff is redrawn.
       function degreeChanged() {
-        if (lastSeq) renderScore(lastSeq, lastTones);
-        showTiho();
+        targetChanged();
         scheduleWarm();
+        if (PLAYMODE === 'vjezba' && vjGotov) VJ.warm();   // five pitches follow the Stupanj
       }
       // 2026-11-01 (brzi dodir, spec 3.5): after a setting change, compute every playable tile's
       // transposed clip in the background so the first tap does not wait for the vocoder. Debounced
@@ -2304,11 +2943,59 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
       function scheduleWarm() {
         const gen = ++warmGen;
         clearTimeout(warmTimer);
-        warmTimer = setTimeout(function () { warmFrom(0, gen); }, WARM_DEBOUNCE_MS);
+        warmTimer = setTimeout(function () { if (NITI) putB(gen); else warmFrom(0, gen); }, WARM_DEBOUNCE_MS);
+      }
+      // izlog-niti: the degrees the Stupanj board has (the same set as stupnjeviCells(P): three rows of P)
+      function boardDegrees(P) { const d = []; for (let i = -P; i < 2 * P; i++) d.push(i); return d; }
+      // the oscillator plans each mora keeps: one per field of the board (put B warms them), never fewer than 8
+      // (without the kitchen -- ?niti=0, the demo -- today's 8)
+      function OSC_CAP() { return NITI ? Math.max(8, boardDegrees(world().P).length) : 8; }
+      // Put B (spec §5.5): with the kitchen, after a change, the loop's moras are warmed on every
+      // field of the Stupanj board -- the field of the target degree first, then outward, up
+      // first -- under PITCH_CAP together with what the ready set needs, so it never evicts its
+      // own work. Then the board pass, as orders too. Neither pauses for the grid: the vocoder
+      // is in the workers, and what lands here is finished one short step per slice. While the
+      // vježba is open (2026-11-22) it waits, and goes on at the settings then in force.
+      function putB(gen) {
+        if (gen !== warmGen || !READY || !NITI) return;
+        if (PLAYMODE === 'vjezba' || (vjGotov && VJ.warming())) { warmTimer = setTimeout(function () { putB(gen); }, WARM_RETRY_MS); return; }
+        const P = IzlogNiti.PRIO;
+        nitiCancel([P.PUTB, P.BOARD]);
+        const moras = [];
+        loopSeq.forEach(function (it) { if (!isBeatMark(it) && moras.indexOf(it) < 0) moras.push(it); });
+        let budget = PITCH_CAP - readySet(targetState()).length;
+        if (moras.length) {
+          const w = world(), plan = [];
+          const fields = IzlogNiti.outward(boardDegrees(w.P).filter(function (d) { return Math.abs(d) <= w.R; }), DEGREE);
+          for (let f = 0; f < fields.length && plan.length < budget; f++) {
+            const state = { mode: MODE, degree: fields[f], transpose: TRANSPOSE };
+            for (let m = 0; m < moras.length && plan.length < budget; m++) {
+              plan.push({ item: moras[m], shift: effIn(state, moras[m]) });
+            }
+          }
+          // what is warm already is made recent, the nearest field last: the memory forgets
+          // anything else first (found on the Mac 2026-11-23: the board pass that follows a
+          // Stupanj press used to push out exactly the field just switched to)
+          for (let k = plan.length - 1; k >= 0; k--) {
+            if (plan[k].item.hasBuffer(plan[k].shift)) plan[k].item.bufferFor(plan[k].shift);
+          }
+          plan.forEach(function (e) {
+            prepare(e.item, e.shift, { osc: !!e.item.oscFor, held: false }, P.PUTB, nitiNoop);
+          });
+          budget -= plan.length;
+        }
+        // the board pass takes only what is left under the cap, so it never evicts put B's work
+        const t = targetState();
+        ITEMS.slice(0, Math.max(0, budget)).forEach(function (it) {
+          prepare(it, effIn(t, it), { osc: !!it.oscFor, held: false }, P.BOARD, nitiNoop);
+        });
       }
       function warmFrom(i, gen) {
         if (gen !== warmGen || !READY) return;
-        if (gridTimer) { warmTimer = setTimeout(function () { warmFrom(i, gen); }, WARM_RETRY_MS); return; }
+        // ...and while the vježba computes its phrase: the phrase first (2026-11-20). And for as
+        // long as the vježba is open (2026-11-22): no board tile plays there, so a pass would only
+        // make a tap wait. Leaving it, the waiting pass goes on at the settings then in force.
+        if (gridTimer || PLAYMODE === 'vjezba' || (vjGotov && VJ.warming())) { warmTimer = setTimeout(function () { warmFrom(i, gen); }, WARM_RETRY_MS); return; }
         if (i >= ITEMS.length) return;
         try { ITEMS[i].bufferFor(effOf(ITEMS[i])); } catch (e) { console.error(e); }
         if (ITEMS[i].oscFor) ITEMS[i].oscFor(effOf(ITEMS[i]));   // it reports a failure itself
@@ -2320,6 +3007,186 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
       // argument: the cells carry no sound, so where the bytes live is loadBank's business only.
       let jobs = [];
       let BOARD_GEN = 0;          // bumped per board, so a decode for an older board is dropped
+
+      // --- izlog-niti: the kitchen (spec 2026-11-23-izlog-niti-design.md §5.4) ---
+      // The vocoder runs in NITI_COUNT Web Workers (?niti=0..3, default 2; 0 = today's page:
+      // every pitch is computed on the main thread, inside the note). The workers are made from
+      // the page's own pitch_shift.js (NITI_WORKER_SRC), so nothing new is fetched. A page built
+      // without the kitchen (the demo) has no IzlogNiti and NITI_WORKER_SRC = null.
+      const NITI_COUNT = (typeof IzlogNiti === 'undefined' || !NITI_WORKER_SRC || typeof Worker === 'undefined')
+        ? 0 : IzlogNiti.count(new URLSearchParams(location.search).get('niti'), true);
+      let NITI = null;            // the kitchen, made when the first board is ready; null = no workers
+      let nitiSpawns = 0;
+      function nitiNoop() {}
+      function nitiStart() {
+        if (NITI || !NITI_COUNT) return;
+        let url;
+        try {
+          url = URL.createObjectURL(new Blob([NITI_WORKER_SRC + '\n(' + IzlogNiti.workerBody.toString() + ')(self);'],
+                                             { type: 'text/javascript' }));
+          const spawn = function () {
+            nitiSpawns++;
+            // a worker that dies at once, again and again, is not made again forever: past this
+            // its jobs go to the main thread (start() catches the throw and reports a failure)
+            if (nitiSpawns > NITI_COUNT + 8) {
+              setTimeout(nitiGiveUp, 0);       // review I3: then the page is ?niti=0
+              return { postMessage: function () { throw new Error('no worker'); }, terminate: nitiNoop };
+            }
+            return new Worker(url);
+          };
+          NITI = IzlogNiti.kitchen({ threads: NITI_COUNT, spawn: spawn, land: nitiLand, failed: nitiFailed });
+        } catch (e) { console.error('izlog-niti: no workers, the main thread computes', e); NITI = null; }
+      }
+      // Workers that keep dying: the page goes on as ?niti=0. What someone waits for is computed
+      // here once (the last resort); warming nobody waits for is dropped; a pending switch applies.
+      function nitiGiveUp() {
+        if (!NITI) return;
+        console.error('izlog-niti: the workers do not run, the main thread computes (as ?niti=0)');
+        NITI = null;
+        NITI_WAIT.forEach(function (w, key) {
+          if (w.cbs.length) { w.main = true; NITI_FIN.add(w); } else { NITI_WAIT.delete(key); NITI_FIN.delete(w); }
+        });
+        if (switchPending()) applyTarget();
+        nitiFinish();
+      }
+      // What waits for a pitch: one entry per mora@shift of the current board, with what it must
+      // have besides the buffer (the oscillator plan, the held loop) and who to call when it does.
+      const NITI_WAIT = new Map();
+      const NITI_FIN = new Set();          // entries with a finishing step to run on this thread
+      let nitiFinTimer = null;
+      // Make a pitch ready (spec §5.4): the transposed buffer, and the plan / the held loop if
+      // `want` says so; then call cb once. Without the kitchen it is computed here and now.
+      function prepare(item, shift, want, prio, cb) {
+        if (!NITI) {
+          item.bufferFor(shift);
+          if (want.osc && item.oscFor) item.oscFor(shift);
+          if (want.held) item.heldBufferFor(shift);
+          cb();
+          return;
+        }
+        const job = item.vocoderJob(shift);
+        let w = NITI_WAIT.get(job.key);
+        if (!w || w.gen !== BOARD_GEN) {
+          w = { item: item, shift: shift, gen: BOARD_GEN, prio: prio, out: null, main: false,
+                osc: false, held: false, cbs: [] };
+          NITI_WAIT.set(job.key, w);
+        }
+        if (want.osc && item.oscFor) w.osc = true;
+        if (want.held) w.held = true;
+        if (prio < w.prio) w.prio = prio;
+        if (cb !== nitiNoop) w.cbs.push(cb);
+        if (shift !== 0 && !item.hasBuffer(shift) && !w.out && !w.main) {
+          job.gen = BOARD_GEN;
+          job.item = item;                   // stays on the page: the worker is sent only the samples
+          NITI.order(job, prio);
+        }
+        NITI_FIN.add(w);
+        nitiFinish();
+      }
+      // The next step of an entry on this thread, or 'wait' (the kitchen has it) / 'done'.
+      function nitiStep(w) {
+        const it = w.item, s = w.shift;
+        if (!it.hasBuffer(s)) {
+          if (w.out) return function () { const v = w.out; w.out = null; w.landed = true; it.land(s, v); };
+          if (s === 0 || w.main) return function () { it.bufferFor(s); };
+          if (w.landed) {                    // it landed, and the memory forgot it before its plan: again
+            w.landed = false;
+            nitiReorder(w);
+          }
+          return 'wait';
+        }
+        if (w.osc && it.oscFor && !it.hasOsc(s)) return function () { it.oscFor(s); };
+        if (w.held && !it.hasHeld(s)) return function () { it.heldBufferFor(s); };
+        return 'done';
+      }
+      // One finishing step per slice, the most urgent entry first, so a burst of results never
+      // lands as one long task inside a beat.
+      function nitiFinish() {
+        if (nitiFinTimer !== null) return;
+        nitiFinTimer = setTimeout(function () {
+          nitiFinTimer = null;
+          let best = null, step = null;
+          NITI_FIN.forEach(function (w) {
+            if (w.gen !== BOARD_GEN) { NITI_FIN.delete(w); return; }
+            const f = nitiStep(w);
+            if (f === 'done') { nitiDone(w); return; }
+            if (f === 'wait') return;
+            if (!best || w.prio < best.prio) { best = w; step = f; }
+          });
+          if (best) {
+            try { step(); } catch (e) { console.error(e); }
+            if (nitiStep(best) === 'done') nitiDone(best);
+          }
+          if (best) nitiFinish();
+        }, 0);
+      }
+      function nitiDone(w) {
+        NITI_FIN.delete(w);
+        if (NITI_WAIT.get(w.item.vocoderJob(w.shift).key) === w) NITI_WAIT.delete(w.item.vocoderJob(w.shift).key);
+        const cbs = w.cbs; w.cbs = [];
+        cbs.forEach(function (cb) { try { cb(); } catch (e) { console.error(e); } });
+      }
+      // Order an entry's pitch again if it still needs it and the kitchen does not have it (its
+      // job was cancelled, absorbed by an older board's job of the same key, or forgotten).
+      function nitiReorder(w) {
+        if (!NITI || !w || w.gen !== BOARD_GEN || w.out || w.main || w.shift === 0 || w.item.hasBuffer(w.shift)) return;
+        const job = w.item.vocoderJob(w.shift);
+        job.gen = w.gen; job.item = w.item;
+        NITI.order(job, w.prio);
+      }
+      function nitiLand(job, out) {
+        // a result for an older board (Glas change) is dropped; a new board's order of the same
+        // key that it absorbed goes back to the kitchen
+        if (job.gen !== BOARD_GEN) { nitiReorder(NITI_WAIT.get(job.key)); return; }
+        NITI_STATS.landed++;
+        let w = NITI_WAIT.get(job.key);
+        if (!w) {                            // its order was cancelled while it was computed: a valid
+          w = { item: job.item, shift: job.shift, gen: job.gen, prio: IzlogNiti.PRIO.BOARD, out: null,
+                main: false, osc: false, held: false, cbs: [] };   // pitch all the same, so it is kept
+          NITI_WAIT.set(job.key, w);
+        }
+        w.out = out;
+        NITI_FIN.add(w);
+        nitiFinish();
+      }
+      let nitiErrSaid = false;
+      function nitiFailed(job, err) {
+        if (!nitiErrSaid) { nitiErrSaid = true; console.error('izlog-niti: a worker failed, the main thread computes', err); }
+        if (job.gen !== BOARD_GEN) { nitiReorder(NITI_WAIT.get(job.key)); return; }
+        const w = NITI_WAIT.get(job.key);
+        if (!w) return;
+        // warming nobody waits for is dropped, never moved onto the main thread (review I3)
+        if (!w.cbs.length && w.prio >= IzlogNiti.PRIO.PUTB) { NITI_WAIT.delete(job.key); NITI_FIN.delete(w); return; }
+        w.main = true;                       // the last resort: bufferFor here (counted)
+        NITI_FIN.add(w);
+        nitiFinish();
+      }
+      // Cancel orders of these classes: the kitchen drops its queued jobs, and what waits here for
+      // them with nobody to call (put B, the board pass, a superseded ready set) stops being
+      // finished -- unless its result already came, which is landed all the same.
+      function nitiCancel(prios) {
+        NITI.cancel(prios);
+        NITI_WAIT.forEach(function (w, key) {
+          if (prios.indexOf(w.prio) < 0 || w.out || w.main) return;
+          if (!w.cbs.length) { NITI_WAIT.delete(key); NITI_FIN.delete(w); return; }
+          // someone waits for it: never stranded -- its job goes back to the kitchen (a no-op if
+          // it is in a worker already)
+          nitiReorder(w);
+        });
+      }
+      function nitiStats() {
+        return { threads: NITI ? NITI_COUNT : 0, mainVocoder: NITI_STATS.mainVocoder,
+                 landed: NITI_STATS.landed, switches: NITI_STATS.switches.slice(),
+                 kitchen: NITI ? NITI.stats() : null, memory: nitiMemory() };
+      }
+      // niti-provjera G6: what the remembered pitches and the oscillator plans hold
+      function nitiMemory() {
+        let bytes = 0, osc = 0;
+        PITCH_LRU.forEach(function (v, buf) { bytes += buf.length * buf.numberOfChannels * 4; });
+        ITEMS.forEach(function (it) { if (it.memory) osc += it.memory().osc; });
+        return { pitches: PITCH_LRU.size, pitchBytes: bytes, oscPlans: osc };
+      }
+      window.nitiStats = nitiStats;          // for the measuring pages and the console
       function buildTile(t) {
         if (t.blank) {
           const b = document.createElement('div'); b.className = 'blank';
@@ -2367,7 +3234,7 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
               // one silent beat. It returns before the sign toggle and leaves the armed
               // signs alone, so a sokuon/chouonpu set beforehand waits for the next syllable.
               if (PLAYMODE === 'loop') {
-                if (loopSeq.length < LOOP_CAP) { loopSeq.push(REST_SPACE); pulse(bt); }
+                if (loopSeq.length < LOOP_CAP) { loopSeq.push(REST_SPACE); pulse(bt); engraveLoop(); }
                 startGrid();
                 return;
               }
@@ -2394,7 +3261,7 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
         tile.querySelector('.kana').textContent = t.kana;
         tile.querySelector('.romaji').textContent = face;
         if (!t.silent) {
-          const st = { voiced: null, noise: null, fs: 48000, cache: {}, order: [],
+          const st = { voiced: null, noise: null, fs: 48000, cache: {},
                        loopCache: {}, loopOrder: [], oscCache: {}, oscOrder: [], decoded: false };
           jobs.push(function (bank) {
             const a = bank[sung ? sung.kana : t.kana];
@@ -2417,13 +3284,23 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
           });
           function bufferFor(shift) {
             const key = String(shift);
-            if (st.cache[key]) return st.cache[key];
+            const hit = st.cache[key];
+            if (hit) { pitchTouch(hit, st, key); return hit; }
             let v;
             if (shift === 0) v = st.voiced;
             else {
+              NITI_STATS.mainVocoder++;                                     // izlog-niti: counted
               try { v = PitchShift.pitchShiftFormant(st.voiced, shift); }   // fixed formants
               catch (e) { console.error(e); v = st.voiced; }                // graceful: untransposed
             }
+            return land(shift, v);
+          }
+          // izlog-niti: the half of bufferFor after the vocoder, shared by the main-thread path
+          // and the kitchen's (a worker's result lands here), so both make the same samples.
+          function land(shift, v) {
+            const key = String(shift);
+            const hit = st.cache[key];
+            if (hit) { pitchTouch(hit, st, key); return hit; }
             // A synth stem pair: its level is corrected on the vocoded stem, before the noise joins.
             const k = st.noise && joinAt !== undefined && shift !== 0
               ? IzlogOsc.voicedGain(v, st.noise, plateauAt0()) : 1;
@@ -2442,12 +3319,11 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
               for (let i = 0; i < n; i++) ch[i] *= g;
             }
             st.cache[key] = buf;
-            st.order.push(key);
-            if (st.order.length > 3) delete st.cache[st.order.shift()];
+            pitchTouch(buf, st, key);
             return buf;
           }
-          // Flattened, loop-ready variant of bufferFor(shift) — same cache lifetime/size,
-          // computed once per effective shift (loop start/end move with transpose too).
+          // Flattened, loop-ready variant of bufferFor(shift) — its own three per mora (a drone
+          // or a hold rarely moves), computed once per effective shift (loop start/end move with transpose too).
           function heldBufferFor(shift) {
             const key = String(shift);
             if (st.loopCache[key]) return st.loopCache[key];
@@ -2472,10 +3348,16 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
             const key = String(shift);
             if (st.oscCache[key]) return st.oscCache[key];
             try {
-              const p = IzlogOsc.plan(ctx(), st.voiced, bufferFor(shift), glas().noteHz[t.vowel], shift, joinAt, plateauAt0());
+              const buf = bufferFor(shift), hz0 = glas().noteHz[t.vowel];
+              // niti-provjera G2: the envelope is the untransposed mora's, one per mora (st is
+              // rebuilt per board, so a Glas change brings a new one)
+              if (!st.envDb || st.envSrc !== st.voiced) {
+                st.envDb = IzlogOsc.envelope(st.voiced, hz0, buf.sampleRate); st.envSrc = st.voiced;
+              }
+              const p = IzlogOsc.plan(ctx(), st.voiced, buf, hz0, shift, joinAt, plateauAt0(), st.envDb);
               st.oscCache[key] = p;
               st.oscOrder.push(key);
-              if (st.oscOrder.length > 3) delete st.oscCache[st.oscOrder.shift()];
+              if (st.oscOrder.length > OSC_CAP()) delete st.oscCache[st.oscOrder.shift()];
               return p;
             } catch (e) { console.error(e); return null; }
           }
@@ -2483,7 +3365,16 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
           const romaji = sung ? sung.romaji : typed;
           const item = { tile: tile, vowel: t.vowel, kana: t.kana, romaji: romaji,
                          bufferFor: bufferFor, heldBufferFor: heldBufferFor,
-                         oscFor: joinAt === undefined ? null : oscFor };
+                         oscFor: joinAt === undefined ? null : oscFor,
+                         // izlog-niti: what this mora has ready at a shift (no LRU touch), the
+                         // job a worker needs, and where its result lands
+                         hasBuffer: function (shift) { return !!st.cache[String(shift)]; },
+                         hasOsc: function (shift) { return !!st.oscCache[String(shift)]; },
+                         hasHeld: function (shift) { return !!st.loopCache[String(shift)]; },
+                         vocoderJob: function (shift) { return { key: t.kana + '@' + shift, voiced: st.voiced, shift: shift }; },
+                         land: land,
+                         clipSeconds: function () { return st.voiced.length / st.fs; },
+                         memory: function () { return { osc: Object.keys(st.oscCache).length }; } };
           ITEMS.push(item);
           if (!(t.kana in BY_KANA)) BY_KANA[t.kana] = item;
           if (!(typed in BY_ROMAJI)) BY_ROMAJI[typed] = item;
@@ -2501,9 +3392,9 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
             if (!READY) { pendingItem = item; return; }   // remember tap; plays once decoded
             if (PLAYMODE === 'drone') {
               const owner = e.izlogOwner !== undefined ? e.izlogOwner : e.pointerId;
-              if (DRONE_LOCK) { if (drone && drone.item === item) stopDrone(); else startDrone(item); }
+              if (DRONE_LOCK) { if (drone && drone.item === item) stopDrone(); else dronePress(item); }
               else if (drone && drone.item === item) drone.owner = owner;
-              else startDrone(item, false, owner);
+              else dronePress(item, owner);
               return;
             }
             // A hardware body (izlog_hardver.js) presses with a synthetic event whose pressure is
@@ -2516,7 +3407,8 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
             if (PLAYMODE === 'loop') {
               if (loopSeq.length + unit.length <= LOOP_CAP) {
                 unit.forEach(function (it) { loopSeq.push(it); });
-                disarm(); pulse(tile);
+                disarm(); pulse(tile); engraveLoop();
+                if (NITI) scheduleWarm();          // izlog-niti: put B takes the new mora
               }
               startGrid();
               return;
@@ -2547,9 +3439,15 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
         BEAT_TILE.rest = null; BEAT_TILE.hold = null; BEAT_TILE.pause = null;
         ARMED.rest = false; ARMED.hold = false;
         pendingItem = null;                      // a tap on the old board must not play later
+        pjevWaitTok = null;                      // izlog-niti: nor a start waiting for its pitch
         pendingSeq = null;                       // ...nor a sentence typed for it (a switch re-binds what is engraved)
         jobs = [];
+        PITCH_LRU.clear();                       // the old board's buffers go with its tiles
         BOARD_GEN++;
+        // izlog-niti (review C1): the old board's orders, waits and finishing go with it too
+        if (NITI) NITI.cancel([1, 2, 3, 4]);
+        NITI_WAIT.clear();
+        NITI_FIN.clear();
         READY = false;
         decodeStarted = false;
         glas().cells.forEach(buildTile);
@@ -2718,7 +3616,8 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
           vjezbaHome();
           VJ.enter(fromLoop);
         }
-        boardChoke();                        // a held board note ends with the mode it was pressed in
+        renderScore(lastSeq, lastTones);     // entering loop opens the paper; leaving it closes an empty one
+        boardChoke();                       // a held board note ends with the mode it was pressed in
         syncBoardHold();
         showTiho();
       });
@@ -2727,9 +3626,10 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
       // does not fire dblclick reliably on a page that cannot zoom. izlog_vjezba.js shares this
       // scope and wires its counters with it too.
       const DOUBLE_TAP_MS = 350;
-      function resetOnDoubleTap(el, reset) {
+      function resetOnDoubleTap(el, reset, skip) {
         let last = -Infinity;
         el.addEventListener('pointerup', function () {
+          if (skip && skip()) { last = -Infinity; return; }
           const now = performance.now();
           if (now - last < DOUBLE_TAP_MS) { last = -Infinity; reset(); }
           else last = now;
@@ -2757,18 +3657,20 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
       const degVal = document.getElementById('deg-val');
       function showDegree() {
         degVal.textContent = (DEGREE > 0 ? '+' : '') + DEGREE;
+        if (stGotov) ST.show();
       }
       function setDegree(v) {                // Stupanj = a pedal move: the drone holds, the queue stands.
         const R = world().R;
         v = Math.max(-R, Math.min(R, v));
         if (v === DEGREE) return;
+        if (DIJAG_ST) stSkok = { from: DEGREE, to: v };
         DEGREE = v;
         showDegree();
         degreeChanged();
       }
       document.getElementById('deg-dec').addEventListener('click', function () { setDegree(DEGREE - 1); });
       document.getElementById('deg-inc').addEventListener('click', function () { setDegree(DEGREE + 1); });
-      resetOnDoubleTap(degVal, function () { setDegree(0); });
+      resetOnDoubleTap(degVal, function () { setDegree(0); }, function () { return stGotov && ST.heldLong(); });
       // No-op today: a <span> is never browser-restored and DEGREE starts at 0. Runs anyway
       // so the readout is driven from the engine -- the same rule the picker, the Tempo
       // readout, and Pomak above all follow.
@@ -3123,14 +4025,15 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
           if (!decoded || gen !== BOARD_GEN) return;   // no bank, or a newer board superseded it
           READY = true;
           scheduleWarm();                          // spec 3.5: warm the board for the setting in force
+          nitiStart();                             // izlog-niti: the kitchen, once the first board is ready
           if (loading) loading.hidden = !offlineNote;   // a return from a failed switch keeps its line
           offlineNote = false;
           VJ.decoded();                            // a play pressed before the clips decoded
           if (pendingItem) {                       // play the mora the first tap intended
             const it = pendingItem; pendingItem = null;
             // unlocked, a replay would be a drone nobody holds: the cold first tap only unlocks audio
-            if (PLAYMODE === 'drone') { if (DRONE_LOCK) startDrone(it); }
-            else if (PLAYMODE === 'loop') { loopSeq.push(it); startGrid(); }
+            if (PLAYMODE === 'drone') { if (DRONE_LOCK) dronePress(it); }
+            else if (PLAYMODE === 'loop') { loopSeq.push(it); engraveLoop(); startGrid(); }
             else { pjevPush(it, null); pjevKick(); }
           }
           if (pendingSeq) {                        // a sentence typed before the clips decoded
@@ -3154,7 +4057,7 @@ var VJEZBA = {"phases": [{"key": "slusaj", "machine": "full", "light": true, "ta
 //
 // Page functions it calls (spec 4.3): ctx, wake, master, glas, startGrid, beatDur, effOf, playBeat,
 // light, holdsAfter, tokenize, engrave, wireSeg, showTiho, atLevel, levelFor, sokuonLyric,
-// longRomaji. Values it reads: READY,
+// longRomaji. Values it reads: READY, LOADING_NOW, gridTimer (its warm pass waits while the grid runs),
 // LOOP_CAP, BEAT_TILE, liveSources, HOLD, REST_SPACE, REST_SOKUON, PLAYMODE, HOLD_MAX_S
 // (the open length of 'dok držiš', shared with the board). It also calls trajanjeChanged.
 const VJ = (function () {
@@ -3346,8 +4249,24 @@ const VJ = (function () {
     choke(now);                             // the next tap cuts the one still sounding
     const len = open ? HOLD_MAX_S : beatDur() * (1 + holdsAfter(seq, q + 1));
     const it = level !== undefined && level !== 1 ? atLevel(seq[q], level) : seq[q];
-    tapNote = { note: playBeat(it, now, len, offAt(q)), out: lightSlot(q, now, len),
-                owner: open ? owner : null };
+    function sound(now) {                   // now: the tap's time, or the moment its pitch came
+      tapNote = { note: playBeat(it, now, len, offAt(q)), out: lightSlot(q, now, len),
+                  owner: open ? owner : null };
+    }
+    const e = noteEntry(it, len, offAt(q));
+    if (NITI && !isReady(e)) {
+      // izlog-niti: a cold pitch is waited for (spec §5.6); a lift or the next tap cancels it
+      const pend = tapNote = { note: QUIET, out: function () {}, owner: open ? owner : null };
+      const arrived = function () {
+        if (tapNote !== pend) return;
+        const now = noteEntry(it, len, offAt(q));   // the sounding state may have switched meanwhile
+        if (!isReady(now)) { prepare(now.item, now.shift, now.want, IzlogNiti.PRIO.TAP, arrived); return; }
+        sound(ctx().currentTime);
+      };
+      prepare(e.item, e.shift, e.want, IzlogNiti.PRIO.TAP, arrived);
+      return;
+    }
+    sound(now);
   }
   // The lift of whoever started the sounding note ends it. A note stolen by a later press has a
   // new owner, so the first finger's late lift does nothing; a tempo-length note has none.
@@ -3367,11 +4286,13 @@ const VJ = (function () {
   function setTrajanje(v) {
     trajanje = v === 'drzi' ? 'drzi' : 'tempo';
     traka.classList.toggle('vj-drzi', trajanje === 'drzi');   // CSS: touch-action none, so a drift cannot cancel a hold
-    if (trajanje === 'drzi' && READY) prewarm();
+    warm();                                 // the sung voice's held loops follow the Trajanje
   }
 
   // --- the phrase ---
+  let playWait = null;                      // izlog-niti: a play waiting for its units
   function reset() {
+    playWait = null;
     state = 'idle';
     pendingStart = false;
     keyCursor = 0;
@@ -3396,7 +4317,7 @@ const VJ = (function () {
     render();
     engraveNow();
     showPhrases(-1);                        // loadPhrase names it; typed, it is none of the list's
-    if (trajanje === 'drzi' && READY) prewarm();
+    warm();                                 // every Trajanje: a standing tap must find it ready
   }
   // --- the phrases: what the page ships, then what is saved on this device. A saved phrase is its
   //     text and its moras' tones, so it comes back through the tokenizer like a shipped one. ---
@@ -3464,7 +4385,7 @@ const VJ = (function () {
   function enter(fromLoop) {
     if (fromLoop && fromLoop.length) setSequence(fromLoop.map(plain));
     else if (!seq.length) loadPhrase(0);
-    else { reset(); render(); engraveNow(); }
+    else { reset(); render(); engraveNow(); warm(); }
   }
   // Leaving: go quiet (what the exercise sent ahead is released), rewind, and engrave the
   // phrase by vowel again, so no two-tone score lingers in the other modes (a Ljestvica or
@@ -3478,6 +4399,7 @@ const VJ = (function () {
     seq = r.seq;
     tones = r.tones;
     render();
+    if (PLAYMODE === 'vjezba') warm();      // the new voice's clips; the pass waits for its decode
   }
 
   // --- the rounds (spec 4.4, 4.5): the mask decides what each beat does; the code that counts
@@ -3513,6 +4435,95 @@ const VJ = (function () {
       } catch (e) { console.error(e); }          // a dead clip stays inert; the rest still warm
     });
   }
+  // Zagrijavanje vježbe (2026-11-20; spec 2026-11-20-izlog-vjezba-zagrijavanje-design.md). On
+  // the iPhone a standing tap in Trajanje tempo found nothing computed: every new mora ran the
+  // vocoder inside its note (84-105 ms) and sounded that late. Now a phrase is computed as soon
+  // as it is set or what it sings changes -- one (mora, shift) per macrotask, so the page keeps
+  // breathing, never while the grid runs, and with LOADING_NOW showing while it computes. In one
+  // and two tones every mora at BOTH tones: "premjesti" and the step to two are ready.
+  // play() still runs prewarm(): what the pass has not reached is computed before the first beat.
+  const WARM_WAIT_MS = 250;
+  let warmGen = 0, warmOn = false;
+  const label = document.createElement('span');
+  label.id = 'vj-ucitavam';
+  label.className = 'vj-faza';
+  label.hidden = true;
+  label.setAttribute('aria-live', 'polite');
+  label.textContent = LOADING_NOW;           // the page's own word, translated with it
+  playBtn.after(label);
+  // One entry per (mora, shift) the phrase can sing now; beats = its longest note in beats (a
+  // sung voice's held loop is needed when a note outlasts the clip, as in prewarm).
+  // `state` (izlog-niti): the shifts in that state -- the target, for a pending switch; default
+  // the sounding one.
+  function units(s, state) {
+    const out = [], at = {};
+    function eff(it, off) { return state ? effIn(state, it, off) : effOf(it, off); }
+    (s || seq).forEach(function (it, p) {
+      if (!isMora(it)) return;
+      const effs = visine === 'five' ? [eff(it)]
+        : ['lo', 'hi'].map(function (t) { return eff(it, glas().vjezba.off2[t][it.vowel]); });
+      const beats = 1 + holdsAfter(s || seq, p + 1);
+      effs.forEach(function (eff) {
+        const k = it.kana + ' ' + eff;
+        if (at[k]) { at[k].beats = Math.max(at[k].beats, beats); return; }
+        at[k] = { it: it, eff: eff, beats: beats };
+        out.push(at[k]);
+      });
+    });
+    return out;
+  }
+  // What a unit needs besides its buffer (warmUnit's rule; every buffer is its clip's length).
+  function unitWant(u) {
+    return { osc: !!u.it.oscFor,
+             held: !u.it.oscFor && (trajanje === 'drzi' || beatDur() * u.beats > u.it.clipSeconds()) };
+  }
+  function warmUnit(u) {
+    try {
+      const buf = u.it.bufferFor(u.eff);
+      if (u.it.oscFor) u.it.oscFor(u.eff);
+      else if (trajanje === 'drzi' || beatDur() * u.beats > buf.duration) u.it.heldBufferFor(u.eff);
+    } catch (e) { console.error(e); }          // a dead clip stays inert; the rest still warm
+  }
+  // A new call cancels the pass in progress. The list is read when the pass can start, so a
+  // voice still decoding is warmed with its own clips.
+  function warm() {
+    const gen = ++warmGen;
+    let list = null, i = 0;
+    warmOn = true;
+    function step() {
+      if (gen !== warmGen) return;
+      if (!READY || (!NITI && gridTimer)) {
+        label.hidden = !!gridTimer;            // waiting for the grid is not loading
+        setTimeout(step, WARM_WAIT_MS);
+        return;
+      }
+      if (NITI) {                              // izlog-niti: ordered from the kitchen, never paused
+        // an earlier phrase's or target's orders are dropped (last press wins, review I2); while
+        // the grid plays the press itself did that, and the ready set owns the class
+        if (!gridTimer) nitiCancel([IzlogNiti.PRIO.NOW]);
+        label.hidden = !!gridTimer;            // while it plays, the switch waits on the beat
+        const list = units();
+        const missing = function () {
+          return list.filter(function (u) { return !isReady({ item: u.it, shift: u.eff, want: unitWant(u) }); });
+        };
+        (function poll() {                     // re-ordered until ready: a cancel cannot strand it
+          if (gen !== warmGen) return;
+          const m = missing();
+          if (!m.length) { warmOn = false; label.hidden = true; return; }
+          m.forEach(function (u) { prepare(u.it, u.eff, unitWant(u), IzlogNiti.PRIO.NOW, nitiNoop); });
+          setTimeout(poll, 50);
+        })();
+        return;
+      }
+      if (!list) list = units();
+      if (i >= list.length) { warmOn = false; label.hidden = true; return; }
+      label.hidden = false;
+      warmUnit(list[i++]);
+      setTimeout(step, 0);
+    }
+    label.hidden = false;
+    setTimeout(step, 0);
+  }
   function play() {
     if (!seq.length || !total()) return;
     if (!READY) { pendingStart = true; return; }
@@ -3523,14 +4534,33 @@ const VJ = (function () {
     }
     else { keyCursor = pausedCursor; showKey(firstMoraFrom(keyCursor)); }   // resume where it paused
     choke(ctx().currentTime);   // a one-shot still sounding (the last run's, or a standing tap's) stops here
-    prewarm();
+    if (NITI) {
+      // izlog-niti (spec §5.7): the phrase's units through the kitchen, the loading label showing; play
+      // starts when the last one is ready (a pause or a new phrase meanwhile cancels it)
+      const miss = units().filter(function (u) { return !isReady({ item: u.it, shift: u.eff, want: unitWant(u) }); });
+      if (miss.length) {
+        if (playWait) return;
+        const tok = playWait = {};
+        let left = miss.length;
+        label.hidden = false;
+        miss.forEach(function (u) {
+          prepare(u.it, u.eff, unitWant(u), IzlogNiti.PRIO.TAP, function () {
+            if (--left > 0 || playWait !== tok) return;
+            playWait = null;
+            label.hidden = !warmOn;
+            play();
+          });
+        });
+        return;
+      }
+    } else prewarm();
     state = 'running';
     showPlay();
     startGrid();
   }
   function decoded() {
     if (pendingStart) { pendingStart = false; play(); }
-    if (trajanje === 'drzi') prewarm();
+    if (PLAYMODE === 'vjezba') warm();
   }
   // Pause keeps its place: the next beat not yet heard is where play resumes, and whatever
   // the exercise already sent ahead is released (spec 4.4).
@@ -3620,6 +4650,7 @@ const VJ = (function () {
     render();
     engraveNow();
     showTiho();
+    warm();
   });
   wireSeg('#seg-raspored .seg-btn', function (b) {
     layout = b.dataset.raspored;
@@ -3690,6 +4721,8 @@ const VJ = (function () {
     running: function () { return state === 'running'; },
     beat: beat, decoded: decoded,
     reset: reset, enter: enter, leave: leave, setSequence: setSequence,
+    warm: warm, warming: function () { return warmOn; }, units: units,
+    unitWant: unitWant,
     pause: pause, rebind: rebind,
     visine: function () { return visine; }, layout: function () { return layout; },
     click: function () { return click; }, dodir: function () { return dodir; },
@@ -3705,6 +4738,124 @@ showTiho();                               // the quiet line, now that VJ exists
       vjGotov = true;                          // VJ exists from here on (boardHolds and showTiho read it)
       syncBoardHold();                         // once at load, now that VJ exists
       showTiho();                              // ...and the quiet line with its Trajanje entry
+      // Degree panel, edition 2. Specs:
+// docs/superpowers/specs/2026-11-15-izlog-ploca-stupnjeva-design.md
+// docs/superpowers/specs/2026-11-19-izlog-ploca-u-pogledu-design.md (its own Pogled box)
+//
+// Injected by build_izlog.render_page() after the Vježba module, at the END of the page's
+// script closure (where the template holds STUPNJEVI_JS_MARKER), so every page function and
+// constant exists when this runs. Page functions it calls: world, setDegree. Values it reads:
+// PLAYMODE, DEGREE. (Never write the marker's literal text, nor the string that flips the
+// page's ready flag, in this file: the build tests count each of them in the page.)
+
+// The panel's cells: three octave rows of P degrees each, row-major. Row 0 = upper octave
+// (degrees P..2P-1), row 1 = home (0..P-1), row 2 = lower (-P..-1). col = degree mod P,
+// never negative; roman = the numeral of col + 1.
+function stupnjeviCells(P) {
+  const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+  const rows = [{ row: 0, octave: 1, from: P }, { row: 1, octave: 0, from: 0 },
+                { row: 2, octave: -1, from: -P }];
+  const cells = [];
+  for (const r of rows) {
+    for (let i = 0; i < P; i++) {
+      const degree = r.from + i;
+      const col = ((degree % P) + P) % P;
+      cells.push({ degree: degree, row: r.row, col: col, roman: ROMAN[col], octave: r.octave });
+    }
+  }
+  return cells;
+}
+
+const ST = (function () {
+  const STUPNJEVI_HOLD_MS = 2000;
+  const ST_TXT = { stupanj: 'stupanj ', vise: ', oktava više', nize: ', oktava niže' };
+  const box = document.getElementById('stupnjevi');
+  let built = 0;                         // the P the cells were built for (0 = none yet)
+  let byDegree = {};                     // degree -> its button
+
+  function build(P) {
+    box.textContent = '';
+    byDegree = {};
+    box.style.setProperty('--st-cols', String(P));
+    const rows = [];
+    for (let r = 0; r < 3; r++) {
+      const red = document.createElement('div');
+      red.className = 'st-red';
+      box.appendChild(red);
+      rows.push(red);
+    }
+    for (const c of stupnjeviCells(P)) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'st-cell';
+      b.dataset.degree = String(c.degree);
+      b.setAttribute('aria-label', ST_TXT.stupanj + c.roman +
+        (c.octave === 1 ? ST_TXT.vise : c.octave === -1 ? ST_TXT.nize : ''));
+      b.setAttribute('aria-pressed', 'false');
+      const num = document.createElement('span');
+      num.className = 'st-num';
+      num.textContent = c.roman;
+      b.appendChild(num);
+      if (c.octave !== 0) {
+        const dot = document.createElement('span');
+        dot.className = 'st-dot ' + (c.octave === 1 ? 'st-up' : 'st-down');
+        b.appendChild(dot);
+      }
+      b.addEventListener('click', function () { setDegree(Number(b.dataset.degree)); b.blur(); });
+      rows[c.row].appendChild(b);
+      byDegree[c.degree] = b;
+    }
+    built = P;
+  }
+
+  function show() {
+    const P = world().P;
+    if (P !== built) build(P);
+    for (const key in byDegree) {
+      const on = Number(key) === DEGREE;
+      byDegree[key].classList.toggle('st-on', on);
+      byDegree[key].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  // One state, two ways to it (spec 2026-11-19): the panel shows iff its Pogled box is ticked.
+  // The long press only flips that box, as a click would, so Pogled saves it like any box and
+  // the two can never disagree. Kunren hides the panel by CSS (body.vjezba) and leaves the box.
+  const pogledBox = document.querySelector('[data-pogled-box="ploca-stupnjeva"]');
+  function flip() {
+    pogledBox.checked = !pogledBox.checked;
+    pogledBox.dispatchEvent(new Event('change'));
+  }
+
+  // Long press on the degree number opens or closes the panel. The press is never a tap:
+  // heldLong() lets the page's double-tap logic ignore it. No preventDefault on pointerdown.
+  const degNum = document.getElementById('deg-val');
+  let downAt = 0;
+  let holdTimer = null;
+  degNum.addEventListener('pointerdown', function () {
+    downAt = performance.now();
+    clearTimeout(holdTimer);
+    holdTimer = setTimeout(function () { api.toggle(); }, STUPNJEVI_HOLD_MS);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) {
+    degNum.addEventListener(ev, function () { clearTimeout(holdTimer); });
+  });
+  degNum.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  const api = {
+    show: show,
+    toggle() {
+      if (PLAYMODE === 'vjezba') return;   // kunren: the panel is closed and its box stays
+      flip();
+    },
+    close() { if (pogledBox.checked) flip(); },
+    isOpen() { return pogledBox.checked && PLAYMODE !== 'vjezba'; },
+    heldLong() { return performance.now() - downAt >= DOUBLE_TAP_MS; },
+  };
+  return api;
+})();
+
+      if (typeof ST !== 'undefined') { stGotov = true; ST.show(); }
     })();
   </script>
 
